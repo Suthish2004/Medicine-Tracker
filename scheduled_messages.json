@@ -1,0 +1,18 @@
+{
+  "scheduled_messages": [
+    {
+      "order_number": "ORD-001",
+      "send_date": "2025-11-21",
+      "send_time": "15:00",
+      "message": "✅ Your order placed successfully!",
+      "enabled": true
+    },
+    {
+      "order_number": "ORD-002",
+      "send_date": "2025-11-21",
+      "send_time": "15:00",
+      "message": "✅ Your order placed successfully!",
+      "enabled": false
+    }
+  ]
+}
