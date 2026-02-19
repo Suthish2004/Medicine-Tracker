@@ -1,0 +1,848 @@
+{
+  "conditions": [
+    {
+      "id": "acne",
+      "name": "Acne / Pimples",
+      "description": "Acne is a common skin condition that occurs when hair follicles become clogged with oil and dead skin cells. In Siddha medicine, acne is primarily viewed as a result of imbalances in the three humors (Vatha, Pitta, and Kapha), particularly excess Pitta dosha leading to inflammation and skin eruptions.",
+      "causes": [
+        "Excess Pitta dosha due to spicy, oily, and hot foods",
+        "Accumulation of toxins (Ama) in the body",
+        "Hormonal imbalances during puberty or menstrual cycle",
+        "Poor digestion and improper diet",
+        "Stress and emotional factors",
+        "Excessive consumption of fermented foods",
+        "Using comedogenic skincare products",
+        "Lack of proper skin hygiene"
+      ],
+      "foods_to_eat": [
+        "Fresh fruits like mango, papaya, and pomegranate",
+        "Green leafy vegetables",
+        "Cucumber and bitter gourd",
+        "Turmeric milk (golden milk)",
+        "Fresh coconut water",
+        "Cooked vegetables, especially ridge gourd and bottle gourd",
+        "Rice porridge with herbs",
+        "Herbal teas with mint or fennel"
+      ],
+      "foods_to_avoid": [
+        "Spicy and oily foods",
+        "Fried items and fast food",
+        "Excessive salt and sour foods",
+        "Coffee and caffeinated beverages",
+        "Alcohol and carbonated drinks",
+        "Processed foods and refined sugars",
+        "Dairy products in excess",
+        "Red meat and seafood"
+      ],
+      "medicines": [
+        "Kandankathiri Choornam - Internal detoxifier",
+        "Neem capsules - Blood purifier",
+        "Sandalwood oil application",
+        "Turmeric capsules",
+        "Aloe vera gel - Topical application"
+      ],
+      "home_remedies": [
+        "Apply fresh neem leaf paste on affected areas",
+        "Use turmeric and sandalwood paste daily",
+        "Wash face with neem water twice daily",
+        "Apply rose water as toner",
+        "Consume Triphala churna at bedtime",
+        "Apply ice cubes to reduce inflammation",
+        "Use honey and cinnamon mask weekly"
+      ],
+      "lifestyle": [
+        "Maintain regular sleep schedule (8 hours)",
+        "Practice stress management through yoga and meditation",
+        "Keep face clean and wash twice daily",
+        "Avoid touching face with unwashed hands",
+        "Use non-comedogenic products",
+        "Exercise regularly to improve circulation",
+        "Stay hydrated with 8-10 glasses of water daily",
+        "Avoid excessive sun exposure"
+      ]
+    },
+    {
+      "id": "skin-diseases",
+      "name": "Skin Diseases",
+      "description": "Skin diseases in Siddha medicine are attributed to impure blood (Perunjal) and imbalance of Pitta and Vatha doshas. The system emphasizes purification therapies (Shodhana) and external applications to treat various skin conditions.",
+      "causes": [
+        "Imbalance of Pitta dosha",
+        "Accumulated toxins in blood",
+        "Poor liver function",
+        "Improper digestion leading to toxin formation",
+        "Environmental allergens",
+        "Fungal or bacterial infections",
+        "Nutritional deficiencies",
+        "Autoimmune factors"
+      ],
+      "foods_to_eat": [
+        "Leafy greens and fresh vegetables",
+        "Fruits rich in vitamin C",
+        "Turmeric in all forms",
+        "Coconut water and fresh juices",
+        "Moong dal and yellow lentils",
+        "Buttermilk (butter milk)",
+        "Ghee in moderate amounts",
+        "Herbal water infusions"
+      ],
+      "foods_to_avoid": [
+        "Excessively spicy foods",
+        "Fermented items like idli, dosa",
+        "Non-vegetarian foods",
+        "Eggs and fish",
+        "Urad dal and black grams",
+        "Brinjal (eggplant)",
+        "Chilies and excessive spices",
+        "Stale and leftover foods"
+      ],
+      "medicines": [
+        "Nellikai lehyam - Rejuvenator",
+        "Kandankathiri choornam",
+        "Neem capsules",
+        "Manjistha capsules - Blood purifier",
+        "Siddha medicated oils for topical use"
+      ],
+      "home_remedies": [
+        "Apply coconut oil with neem leaves",
+        "Use turmeric paste with milk",
+        "Drink neem juice on empty stomach",
+        "Apply aloe vera gel for cooling effect",
+        "Use oatmeal baths for itching",
+        "Apply sandalwood paste",
+        "Consume fresh amla juice daily"
+      ],
+      "lifestyle": [
+        "Regular detox through Panchakarma",
+        "Avoid scratching affected areas",
+        "Wear loose cotton clothing",
+        "Keep skin moisturized",
+        "Avoid harsh soaps and chemicals",
+        "Regular exposure to morning sunlight",
+        "Maintain personal hygiene",
+        "Practice stress-relief techniques"
+      ]
+    },
+    {
+      "id": "hair-fall",
+      "name": "Hair Fall",
+      "description": "Hair fall (Kesha Hamlet) in Siddha medicine is primarily caused by imbalance of Vatha dosha and depletion of nutritional factors. The scalp is considered a seat of Kapha and Vatha, and hair health depends on proper nutrition and blood supply to hair follicles.",
+      "causes": [
+        "Excess Vatha dosha",
+        "Nutritional deficiencies (iron, zinc, vitamin D)",
+        "Stress and anxiety",
+        "Hormonal imbalances",
+        "Scalp infections",
+        "Improper hair care practices",
+        "Use of chemical hair products",
+        "Genetic factors"
+      ],
+      "foods_to_eat": [
+        "Sesame seeds (til) and til laddu",
+        "Green leafy vegetables",
+        "Fresh fruits especially bananas and dates",
+        "Nuts like almonds and walnuts",
+        "Milk with ghee",
+        "Black gram and horse gram",
+        "Coconut and coconut oil",
+        "Herbal infusions like Brahmi tea"
+      ],
+      "foods_to_avoid": [
+        "Excessive salty foods",
+        "Spicy and hot foods",
+        "Fried items",
+        "Carbonated beverages",
+        "Processed foods",
+        "Excessive tea and coffee",
+        "Alcohol",
+        "Junk food and fast food"
+      ],
+      "medicines": [
+        "Bhringraj oil - Hair growth application",
+        "Amla capsules - Hair tonic",
+        "Ashwagandha - Stress reduction",
+        "Kesha villain - Hair oil",
+        "Triphala churna - Internal cleansing"
+      ],
+      "home_remedies": [
+        "Apply warm coconut oil with amla",
+        "Massage scalp with bhringraj oil",
+        "Use egg yolk mask weekly",
+        "Apply onion juice on scalp",
+        "Rinse hair with amla water",
+        "Use shikakai and reetha for washing",
+        "Apply hibiscus leaf paste",
+        "Massage with warm sesame oil"
+      ],
+      "lifestyle": [
+        "Regular scalp massage with oil",
+        "Avoid tight hairstyles",
+        "Use mild, herbal shampoos",
+        "Comb hair gently with wide-toothed comb",
+        "Reduce stress through meditation",
+        "Get adequate sleep (7-8 hours)",
+        "Avoid heat styling tools",
+        "Trim hair regularly to prevent split ends"
+      ]
+    },
+    {
+      "id": "body-heat",
+      "name": "Body Heat",
+      "description": "Excessive body heat (Ushma) in Siddha medicine is primarily due to Pitta dosha imbalance. It manifests as acidity, inflammation, skin rashes, irritability, and excessive sweating. The treatment focuses on cooling the body through diet, herbs, and lifestyle modifications.",
+      "causes": [
+        "Excess Pitta dosha",
+        "Consumption of hot and spicy foods",
+        "Exposure to hot climate",
+        "Stress and anger",
+        "Acidity and digestive issues",
+        "Dehydration",
+        "Excessive exercise",
+        "Alcohol and tobacco consumption"
+      ],
+      "foods_to_eat": [
+        "Coconut water and fresh juices",
+        "Cucumber and watermelon",
+        "Fresh fruits (except mangoes)",
+        "Green leafy vegetables",
+        "Buttermilk and chaas",
+        "Mint and fennel water",
+        "Cooked vegetables",
+        "Rice and wheat-based foods"
+      ],
+      "foods_to_avoid": [
+        "Spicy and pungent foods",
+        "Fried and oily foods",
+        "Tomatoes and sour foods",
+        "Chilies and black pepper",
+        "Coffee and tea",
+        "Alcohol",
+        "Red meat and seafood",
+        " fermented foods"
+      ],
+      "medicines": [
+        "Sandalwood paste - Cooling application",
+        "Aloe vera juice - Internal cooling",
+        "Guluchyadi choornam",
+        "Amalaki rasayanam",
+        "Chandanasavam"
+      ],
+      "home_remedies": [
+        "Drink cool water with mint leaves",
+        "Apply sandalwood paste on body",
+        "Consume fennel seed water",
+        "Eat fresh cucumber throughout day",
+        "Take cool baths with neem water",
+        "Apply rose water on skin",
+        "Drink coconut water daily",
+        "Use ghee in cooking"
+      ],
+      "lifestyle": [
+        "Avoid hot and humid environments",
+        "Wear light, cotton clothes",
+        "Practice cooling yoga poses",
+        "Avoid strenuous exercise in heat",
+        "Get adequate rest",
+        "Stay indoors during peak afternoon",
+        "Use cooling meditation techniques",
+        "Sleep in cool, well-ventilated rooms"
+      ]
+    },
+    {
+      "id": "ulcer",
+      "name": "Ulcer",
+      "description": "Ulcers in Siddha medicine are classified under Pitta disorders and are related to aggravated Pitta dosha affecting the digestive system. They include mouth ulcers, gastric ulcers, and skin ulcers. The treatment focuses on soothing Pitta and healing the affected tissues.",
+      "causes": [
+        "Excess Pitta dosha",
+        "Excessive stomach acid production",
+        "Stress and anxiety",
+        "Irregular eating habits",
+        "Consumption of spicy foods",
+        "Smoking and alcohol",
+        "Prolonged use of NSAIDs",
+        "Bacterial infection (H. pylori)"
+      ],
+      "foods_to_eat": [
+        "Cooling foods like cucumber and melons",
+        "Rice and wheat preparations",
+        "Fresh dairy products",
+        "Bananas and apples",
+        "Cooked vegetables",
+        "Coconut water",
+        "Ghee and butter",
+        "Herbal teas"
+      ],
+      "foods_to_avoid": [
+        "Spicy and acidic foods",
+        "Fried and oily foods",
+        "Citrus fruits",
+        "Tomatoes and onions",
+        "Coffee and tea",
+        "Carbonated drinks",
+        "Red chilies",
+        "Alcohol and tobacco"
+      ],
+      "medicines": [
+        "Siddha Ghutti - Digestive tonic",
+        "Madhuyashti choornam",
+        "Sarpgandha choornam",
+        "Amla churna",
+        "Yashti madhu (licorice) preparations"
+      ],
+      "home_remedies": [
+        "Apply honey on mouth ulcers",
+        "Drink cold milk for gastric ulcers",
+        "Use coconut oil for skin ulcers",
+        "Consume banana with ghee",
+        "Apply turmeric paste on skin ulcers",
+        "Gargle with salt water",
+        "Drink cabbage juice",
+        "Apply ice for pain relief"
+      ],
+      "lifestyle": [
+        "Eat small, frequent meals",
+        "Avoid eating before bedtime",
+        "Practice stress management",
+        "Quit smoking and alcohol",
+        "Avoid tight clothing",
+        "Get adequate sleep",
+        "Avoid lying down after meals",
+        "Practice deep breathing exercises"
+      ]
+    },
+    {
+      "id": "diabetes",
+      "name": "Diabetes",
+      "description": "Diabetes (Madhumeham) in Siddha medicine is considered a metabolic disorder primarily caused by impaired digestion and improper lifestyle. It is associated with Kapha and Vatha imbalances and is treated through diet control, herbal medicines, and lifestyle modifications.",
+      "causes": [
+        "Imbalanced diet and lifestyle",
+        "Sedentary lifestyle",
+        "Obesity and excess weight",
+        "Genetic predisposition",
+        "Stress and anxiety",
+        "Improper digestion",
+        "Age-related factors",
+        "Excessive sleep during day"
+      ],
+      "foods_to_eat": [
+        "Bitter gourd (karela)",
+        "Green fenugreek leaves",
+        "Black beans and lentils",
+        "Whole grains like barley and brown rice",
+        "Turmeric and cinnamon",
+        "Garlic and onions",
+        "Leafy green vegetables",
+        "Fruits like jamun and guava"
+      ],
+      "foods_to_avoid": [
+        "Sugar and sweets",
+        "White rice and refined flour",
+        "Fried and oily foods",
+        "Bananas and grapes",
+        "Full-fat dairy",
+        "Processed foods",
+        "Sweetened beverages",
+        "Excessive carbohydrates"
+      ],
+      "medicines": [
+        "Madhumehari - Diabetes specific",
+        "Triphala churna",
+        "Gymnema sylvestre (Sakkarakolli)",
+        "Fenugreek capsules",
+        "Turmeric with amla"
+      ],
+      "home_remedies": [
+        "Drink bitter gourd juice daily",
+        "Consume fenugreek seed water",
+        "Eat raw garlic cloves",
+        "Use cinnamon in tea",
+        "Drink jamun seed powder",
+        "Take turmeric milk",
+        "Use aloe vera juice",
+        "Consume apple cider vinegar"
+      ],
+      "lifestyle": [
+        "Regular exercise (30 min daily)",
+        "Monitor blood sugar levels",
+        "Maintain healthy weight",
+        "Follow regular meal timing",
+        "Get adequate sleep",
+        "Practice stress management",
+        "Avoid smoking and alcohol",
+        "Regular medical check-ups"
+      ]
+    },
+    {
+      "id": "joint-pain",
+      "name": "Joint Pain",
+      "description": "Joint pain (Sandhivatham) in Siddha medicine is primarily caused by Vatha dosha imbalance leading to degeneration of joints. It includes conditions like arthritis, gout, and rheumatic pains. Treatment focuses on pacifying Vatha and strengthening bones and joints.",
+      "causes": [
+        "Vatha dosha imbalance",
+        "Accumulation of toxins in joints",
+        "Age-related degeneration",
+        "Previous injuries",
+        "Cold and damp weather",
+        "Improper posture",
+        "Sedentary lifestyle",
+        "Excessive physical exertion"
+      ],
+      "foods_to_eat": [
+        "Warm soups and broths",
+        "Ghee and warm milk",
+        "Cooked vegetables",
+        "Ginger and garlic",
+        "Turmeric in all preparations",
+        "Nuts like almonds and walnuts",
+        "Sesame seeds and oil",
+        "Warm water throughout day"
+      ],
+      "foods_to_avoid": [
+        "Cold foods and beverages",
+        "Dry and light foods",
+        "Excessive salt",
+        "Fried items",
+        "Processed foods",
+        "Carbonated drinks",
+        "Nightshade vegetables (tomatoes, potatoes)",
+        "Refined sugars"
+      ],
+      "medicines": [
+        "Dashamoolarishtam",
+        "Yogaraja guggulu",
+        "Ashwagandha choornam",
+        "Guggulu capsules",
+        "Mahanarayana oil - External application"
+      ],
+      "home_remedies": [
+        "Apply warm sesame oil massage",
+        "Use hot compress on joints",
+        "Consume ginger tea",
+        "Take turmeric with milk",
+        "Use garlic in cooking",
+        "Apply castor oil packs",
+        "Soak in Epsom salt baths",
+        "Drink warm water with lemon"
+      ],
+      "lifestyle": [
+        "Regular gentle exercise",
+        "Warm water baths",
+        "Avoid cold environments",
+        "Maintain proper posture",
+        "Use supportive footwear",
+        "Get adequate rest",
+        "Practice yoga for flexibility",
+        "Avoid overexertion"
+      ]
+    },
+    {
+      "id": "pcos",
+      "name": "PCOS",
+      "description": "Polycystic Ovary Syndrome (PCOS) in Siddha medicine is related to Kapha and Vatha dosha imbalances affecting the female reproductive system. It is characterized by hormonal imbalances, irregular periods, and cyst formation. Treatment focuses on balancing hormones and improving metabolism.",
+      "causes": [
+        "Kapha dosha imbalance",
+        "Imbalanced diet and lifestyle",
+        "Stress and emotional factors",
+        "Hormonal disruptions",
+        "Sedentary lifestyle",
+        "Obesity",
+        "Improper sleep patterns",
+        "Genetic factors"
+      ],
+      "foods_to_eat": [
+        "Fresh fruits and vegetables",
+        "Whole grains and millets",
+        "Lean proteins",
+        "Turmeric and ginger",
+        "Cinnamon and fenugreek",
+        "Green tea",
+        "Flax seeds",
+        "Herbal teas"
+      ],
+      "foods_to_avoid": [
+        "Processed and refined foods",
+        "Excessive sugars",
+        "Dairy products",
+        "Fried and oily foods",
+        "Red meat",
+        "Caffeine",
+        "Alcohol",
+        "White rice and bread"
+      ],
+      "medicines": [
+        "Shatavari - Female reproductive tonic",
+        "Ashwagandha - Stress management",
+        "Turmeric capsules",
+        "Fenugreek capsules",
+        "Amla churna"
+      ],
+      "home_remedies": [
+        "Drink cinnamon water",
+        "Consume fenugreek seed water",
+        "Take turmeric with milk",
+        "Use flax seeds daily",
+        "Drink spearmint tea",
+        "Apply castor oil packs on abdomen",
+        "Practice yoga regularly",
+        "Maintain healthy weight"
+      ],
+      "lifestyle": [
+        "Regular exercise (30-45 min daily)",
+        "Maintain healthy weight",
+        "Stress management through yoga",
+        "Adequate sleep (7-8 hours)",
+        "Avoid processed foods",
+        "Stay hydrated",
+        "Regular menstrual tracking",
+        "Follow consistent meal times"
+      ]
+    }
+  ],
+  "medicines": [
+    {
+      "id": "triphala",
+      "name": "Triphala",
+      "ingredients": ["Haritaki (Terminalia chebula)", "Bibhitaki (Terminalia bellirica)", "Amla (Phyllanthus emblica)"],
+      "farming_location": "Tamil Nadu, Kerala, and other parts of South India",
+      "manufacturing_type": "Traditional herbal preparation - sun dried and powdered",
+      "preparation_method": "Three fruits are dried separately, ground into fine powder, and mixed in equal proportions",
+      "transport_method": "Stored in airtight containers, transported in cool, dry conditions",
+      "dosage": "1-2 teaspoons (3-6 grams) with warm water before bed",
+      "when_to_take": "Usually taken at bedtime for best results",
+      "treatment_duration": "Long-term use is safe; minimum 3 months for significant benefits",
+      "benefits": [
+        "Natural digestive tonic",
+        "Detoxifies the body",
+        "Improves bowel movements",
+        "Rich in antioxidants",
+        "Supports immune system",
+        "Promotes weight loss",
+        "Improves skin health",
+        "Reduces inflammation"
+      ],
+      "side_effects": [
+        "May cause mild stomach discomfort initially",
+        "Diarrhea if taken in excess",
+        "May interact with certain medications"
+      ],
+      "who_should_avoid": [
+        "Pregnant and breastfeeding women",
+        "Children under 12",
+        "People with severe gastrointestinal conditions",
+        "Those on blood-thinning medications"
+      ]
+    },
+    {
+      "id": "ashwagandha",
+      "name": "Ashwagandha",
+      "ingredients": ["Ashwagandha root (Withania somnifera)"],
+      "farming_location": "Rajasthan, Madhya Pradesh, and North Indian states",
+      "manufacturing_type": "Root dried and processed into powder or extract",
+      "preparation_method": "Roots are washed, sliced, and dried in shade, then powdered",
+      "transport_method": "Transported in moisture-proof packaging to maintain potency",
+      "dosage": "300-600mg of standardized extract or 1-2 teaspoons of powder",
+      "when_to_take": "Can be taken morning and evening with milk or water",
+      "treatment_duration": "Minimum 2-3 months for noticeable effects; safe for long-term use",
+      "benefits": [
+        "Reduces stress and anxiety",
+        "Improves energy levels",
+        "Enhances memory and cognition",
+        "Supports thyroid function",
+        "Boosts immune system",
+        "Improves sleep quality",
+        "Increases muscle strength",
+        "Balances hormones"
+      ],
+      "side_effects": [
+        "May cause drowsiness",
+        "Stomach upset in some individuals",
+        "May lower blood sugar levels"
+      ],
+      "who_should_avoid": [
+        "Pregnant women",
+        "People with autoimmune diseases",
+        "Those with thyroid conditions",
+        "People on sedatives"
+      ]
+    },
+    {
+      "id": "neem",
+      "name": "Neem",
+      "ingredients": ["Neem leaves (Azadirachta indica)", "Neem bark", "Neem seeds"],
+      "farming_location": "Throughout India, especially Tamil Nadu and South Indian states",
+      "manufacturing_type": "Leaves and bark dried, powdered; seeds pressed for oil",
+      "preparation_method": "Various parts processed differently - leaves for powder, seeds for oil extraction",
+      "transport_method": "Stored in cool, dry places; oil in dark glass bottles",
+      "dosage": "2-4 leaves daily (for internal use) or as directed by practitioner",
+      "when_to_take": "Morning on empty stomach for detox; oil applied topically as needed",
+      "treatment_duration": "Varies by condition; typically 1-3 months for chronic conditions",
+      "benefits": [
+        "Purifies blood",
+        "Treats skin diseases",
+        "Controls diabetes",
+        "Improves digestion",
+        "Fights infections",
+        "Reduces fever",
+        "Treats ulcers",
+        "Dental health"
+      ],
+      "side_effects": [
+        "May cause stomach upset",
+        "Not recommended for pregnant women",
+        "Can affect liver function in high doses"
+      ],
+      "who_should_avoid": [
+        "Pregnant women",
+        "Infants",
+        "People with liver diseases",
+        "Those scheduled for surgery"
+      ]
+    },
+    {
+      "id": "turmeric",
+      "name": "Turmeric (Haridra)",
+      "ingredients": ["Turmeric rhizome (Curcuma longa)"],
+      "farming_location": "Tamil Nadu, Andhra Pradesh, Maharashtra",
+      "manufacturing_type": "Rhizome cleaned, boiled, dried, and polished",
+      "preparation_method": "Fresh rhizomes boiled, sun-dried, and ground into fine powder",
+      "transport_method": "Stored in airtight containers away from light",
+      "dosage": "1-3 grams daily with milk or food",
+      "when_to_take": "Can be taken any time; best with warm milk or food for absorption",
+      "treatment_duration": "Safe for long-term use; minimum 4-6 weeks for benefits",
+      "benefits": [
+        "Powerful anti-inflammatory",
+        "Antioxidant properties",
+        "Boosts immunity",
+        "Improves skin health",
+        "Supports joint health",
+        "Aids digestion",
+        "Protects heart health",
+        "May prevent cancer"
+      ],
+      "side_effects": [
+        "May cause stomach upset in high doses",
+        "Can interact with blood thinners",
+        "May cause allergic reactions in some"
+      ],
+      "who_should_avoid": [
+        "People on blood thinners",
+        "Pregnant women in high doses",
+        "Those with gallbladder problems",
+        "People with bleeding disorders"
+      ]
+    },
+    {
+      "id": "amla",
+      "name": "Amla (Indian Gooseberry)",
+      "ingredients": ["Amla fruit (Phyllanthus emblica)"],
+      "farming_location": "Throughout India, especially Uttar Pradesh and Madhya Pradesh",
+      "manufacturing_type": "Fresh fruits dried or processed into various formulations",
+      "preparation_method": "Fruits washed, dried in shade, or used fresh for juice and preserves",
+      "transport_method": "Transported fresh or dried; processed forms in airtight containers",
+      "dosage": "1-2 amlas daily or 1-2 teaspoons of chyawanprash",
+      "when_to_take": "Morning empty stomach or with meals",
+      "treatment_duration": "Safe for long-term use; benefits seen in 2-3 months",
+      "benefits": [
+        "Richest source of Vitamin C",
+        "Boosts immunity",
+        "Improves digestion",
+        "Promotes hair growth",
+        "Enhances vision",
+        "Supports heart health",
+        "Anti-aging properties",
+        "Treats mouth ulcers"
+      ],
+      "side_effects": [
+        "May cause acid reflux in some",
+        "Can lower blood sugar",
+        "May interact with diabetes medications"
+      ],
+      "who_should_avoid": [
+        "People with acid reflux",
+        "Diabetic patients on medication",
+        "Those with bleeding disorders",
+        "Pregnant women (excessive use)"
+      ]
+    },
+    {
+      "id": "bhringraj",
+      "name": "Bhringraj",
+      "ingredients": ["Bhringraj leaves (Eclipta alba)"],
+      "farming_location": "Throughout India, found in moist areas",
+      "manufacturing_type": "Leaves dried and powdered; oil extracted",
+      "preparation_method": "Leaves washed, dried in shade, powdered or fresh juice extracted",
+      "transport_method": "Stored in cool, dry place; oil in dark bottles",
+      "dosage": "1-2 teaspoons juice or powder with water; oil for external use",
+      "when_to_take": "Morning and evening for internal use; oil applied on scalp at night",
+      "treatment_duration": "Minimum 3-6 months for hair benefits",
+      "benefits": [
+        "Promotes hair growth",
+        "Prevents premature greying",
+        "Treats scalp infections",
+        "Improves memory",
+        "Supports liver health",
+        "Reduces stress",
+        "Treats skin diseases",
+        "Anti-inflammatory properties"
+      ],
+      "side_effects": [
+        "Generally safe when used externally",
+        "May cause stomach upset if consumed in excess",
+        "May lower blood pressure"
+      ],
+      "who_should_avoid": [
+        "People with low blood pressure",
+        "Pregnant women (internal use)",
+        "Those on blood pressure medications"
+      ]
+    },
+    {
+      "id": "shatavari",
+      "name": "Shatavari",
+      "ingredients": ["Shatavari roots (Asparagus racemosus)"],
+      "farming_location": "Tropical India, especially Rajasthan and Madhya Pradesh",
+      "manufacturing_type": "Roots cleaned, dried, and processed into powder or extract",
+      "preparation_method": "Roots washed, sliced, dried in shade, and powdered",
+      "transport_method": "Stored in airtight containers away from moisture",
+      "dosage": "1-2 teaspoons of powder or 1-2 capsules daily",
+      "when_to_take": "Morning and evening with milk or water",
+      "treatment_duration": "Minimum 3-6 months for reproductive health benefits",
+      "benefits": [
+        "Female reproductive health",
+        "Hormonal balance",
+        "Increases milk production",
+        "Reduces menstrual cramps",
+        "Treats PMS symptoms",
+        "Boosts immunity",
+        "Improves digestion",
+        "Reduces stress"
+      ],
+      "side_effects": [
+        "May cause weight gain",
+        "Can cause stomach upset",
+        "May affect estrogen levels"
+      ],
+      "who_should_avoid": [
+        "People with estrogen-sensitive conditions",
+        "Those with breast fibroids",
+        "Pregnant women",
+        "People with allergies to asparagus"
+      ]
+    },
+    {
+      "id": "ginger",
+      "name": "Ginger (Shunthi)",
+      "ingredients": ["Ginger rhizome (Zingiber officinale)"],
+      "farming_location": "Kerala, Karnataka, and North Eastern states",
+      "manufacturing_type": "Rhizome cleaned, peeled, dried or used fresh",
+      "preparation_method": "Fresh ginger used directly or dried and powdered",
+      "transport_method": "Transported fresh or in dried form in cool conditions",
+      "dosage": "1-2 grams of powder or 1-2 inches of fresh ginger",
+      "when_to_take": "Morning with honey or in tea; after meals for digestion",
+      "treatment_duration": "Can be used short-term or long-term as needed",
+      "benefits": [
+        "Aids digestion",
+        "Reduces nausea",
+        "Anti-inflammatory",
+        "Relieves cold and cough",
+        "Reduces muscle pain",
+        "Lowers blood sugar",
+        "Improves heart health",
+        "Reduces menstrual pain"
+      ],
+      "side_effects": [
+        "May cause heartburn",
+        "Can interact with blood thinners",
+        "May cause stomach upset in excess"
+      ],
+      "who_should_avoid": [
+        "People on blood thinners",
+        "Those with gallstones",
+        "Pregnant women (in medicinal doses)",
+        "People with bleeding disorders"
+      ]
+    }
+  ],
+  "medicine_usage_guide": {
+    "timing": {
+      "before_food": [
+        "Take medicines 30 minutes before meals",
+        "Best for digestive medicines",
+        "Recommended for liver and gallbladder medicines",
+        "Examples: Triphala, liver tonics"
+      ],
+      "after_food": [
+        "Take medicines 30 minutes after meals",
+        "Best for stomach medicines",
+        "Recommended for vitamins and supplements",
+        "Examples: Shatavari, general tonics"
+      ],
+      "with_food": [
+        "Take medicines during meals",
+        "Best for fat-soluble medicines",
+        "Recommended for some herbal extracts"
+      ],
+      "empty_stomach": [
+        "Take medicines first thing in the morning",
+        "Best for detoxifying medicines",
+        "Take with full glass of water",
+        "Examples: Neem, bitter herbs"
+      ]
+    },
+    "mixing_methods": {
+      "with_milk": [
+        "Use warm milk for better absorption",
+        "Best for rejuvenating medicines (Rasayana)",
+        "Recommended for Ashwagandha, Shatavari",
+        "Avoid with antibiotics and some medicines"
+      ],
+      "with_honey": [
+        "Mix with raw honey for taste and benefits",
+        "Best for cough and throat medicines",
+        "Recommended for Turmeric, Triphala",
+        "Avoid heating honey or mixing with hot water"
+      ],
+      "with_water": [
+        "Use room temperature or warm water",
+        "Best for most powdered medicines",
+        "Take with sufficient water to prevent choking",
+        "Avoid cold water with some medicines"
+      ],
+      "with_ghee": [
+        "Mix with small amount of ghee",
+        "Best for nervous system medicines",
+        "Recommended for brain tonics",
+        "Used in Panchakarma treatments"
+      ]
+    },
+    "precautions": [
+      "Always consult a qualified Siddha practitioner before starting any medicine",
+      "Follow recommended dosage strictly - more is not always better",
+      "Report any allergic reactions immediately",
+      "Avoid alcohol and tobacco during treatment",
+      "Maintain consistent timing for best results",
+      "Store medicines properly away from moisture and heat",
+      "Do not use medicines past expiration date",
+      "Inform your doctor about all medications being taken",
+      "Avoid self-medication for serious conditions",
+      "Pregnant and nursing women should consult doctor before use"
+    ],
+    "storage_methods": [
+      "Store in cool, dry place away from direct sunlight",
+      "Keep in airtight containers after opening",
+      "Refrigerate liquid preparations if recommended",
+      "Keep out of reach of children",
+      "Do not store near strong-smelling items",
+      "Use clean, dry spoon when taking medicine",
+      "Check for signs of spoilage before use",
+      "Label containers with name and expiry date"
+    ],
+    "duration_usage": [
+      "Acute conditions: 7-14 days",
+      "Chronic conditions: 3-6 months minimum",
+      "Rejuvenation (Rasayana): 3-12 months",
+      "Detoxification: 2-4 weeks",
+      "Maintenance: Ongoing with breaks as advised",
+      "Follow-up with practitioner every 4-6 weeks",
+      "Do not stop medicines abruptly without consultation",
+      "Take breaks between long-term treatments"
+    ]
+  }
+}

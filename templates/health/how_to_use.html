@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to Use Medicine - Siddha Health Solutions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #c471ed 0%, #f64f59 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .nav-bar {
+            background: #2c3e50;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .nav-links a.active {
+            background: #f5576c;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .section h2 {
+            color: #c471ed;
+            margin-bottom: 20px;
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .section-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #c471ed 0%, #f64f59 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+        
+        .timing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .timing-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+        }
+        
+        .timing-card h3 {
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .timing-card ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .timing-card li {
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .timing-card li:last-child {
+            border-bottom: none;
+        }
+        
+        .mixing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+        
+        .mixing-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+        
+        .mixing-header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .mixing-header i {
+            font-size: 1.5rem;
+        }
+        
+        .mixing-body {
+            padding: 20px;
+        }
+        
+        .mixing-body ul {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .mixing-body li {
+            padding: 10px 0;
+            border-bottom: 1px solid #e0e0e0;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+        }
+        
+        .mixing-body li:last-child {
+            border-bottom: none;
+        }
+        
+        .mixing-body li i {
+            color: #27ae60;
+            margin-top: 3px;
+        }
+        
+        .precautions-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .precaution-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 15px;
+            background: #fff3cd;
+            border-radius: 10px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .precaution-item i {
+            color: #ffc107;
+            font-size: 1.3rem;
+            margin-top: 2px;
+        }
+        
+        .precaution-item span {
+            color: #856404;
+            line-height: 1.5;
+        }
+        
+        .storage-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        .storage-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            padding: 20px;
+            background: #e3f2fd;
+            border-radius: 12px;
+        }
+        
+        .storage-item i {
+            color: #1976d2;
+            font-size: 1.5rem;
+            margin-top: 2px;
+        }
+        
+        .duration-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .duration-item {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 12px;
+            border-left: 5px solid #c471ed;
+        }
+        
+        .duration-item .duration-type {
+            min-width: 180px;
+            font-weight: 600;
+            color: #c471ed;
+            font-size: 1.1rem;
+        }
+        
+        .duration-item .duration-desc {
+            color: #666;
+        }
+        
+        .info-box {
+            background: linear-gradient(135deg, #c471ed 0%, #f64f59 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+            margin-top: 20px;
+        }
+        
+        .info-box h3 {
+            margin-bottom: 10px;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .nav-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .timing-grid,
+            .mixing-grid,
+            .precautions-list,
+            .storage-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .duration-item {
+                flex-direction: column;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-book-medical"></i> Medicine Usage Guide</h1>
+            <p>Complete Guidelines for Siddha Medicines</p>
+        </div>
+        
+        <div class="nav-bar">
+            <div class="nav-links">
+                <a href="/health"><i class="fas fa-home"></i> Home</a>
+                <a href="/health/acne"><i class="fas fa-user-md"></i> Health Conditions</a>
+                <a href="/medicine"><i class="fas fa-pills"></i> Medicine Encyclopedia</a>
+                <a href="/health/how-to-use" class="active"><i class="fas fa-book-medical"></i> Usage Guide</a>
+                <a href="/maps/hospitals"><i class="fas fa-hospital"></i> Nearby Hospitals</a>
+                <a href="/maps/medical-shops"><i class="fas fa-store"></i> Medical Shops</a>
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <!-- Timing Section -->
+            <div class="section">
+                <h2>
+                    <span class="section-icon"><i class="fas fa-clock"></i></span>
+                    When to Take Medicines
+                </h2>
+                <div class="timing-grid">
+                    <div class="timing-card">
+                        <h3><i class="fas fa-hourglass-start"></i> Before Food</h3>
+                        <ul>
+                            {% for item in usage_guide.timing.before_food %}
+                            <li><i class="fas fa-check"></i> {{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="timing-card" style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);">
+                        <h3><i class="fas fa-hourglass-end"></i> After Food</h3>
+                        <ul>
+                            {% for item in usage_guide.timing.after_food %}
+                            <li><i class="fas fa-check"></i> {{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="timing-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                        <h3><i class="fas fa-utensils"></i> With Food</h3>
+                        <ul>
+                            {% for item in usage_guide.timing.with_food %}
+                            <li><i class="fas fa-check"></i> {{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                    <div class="timing-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                        <h3><i class="fas fa-glass-water"></i> Empty Stomach</h3>
+                        <ul>
+                            {% for item in usage_guide.timing.empty_stomach %}
+                            <li><i class="fas fa-check"></i> {{ item }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mixing Methods Section -->
+            <div class="section">
+                <h2>
+                    <span class="section-icon"><i class="fas fa-blender"></i></span>
+                    How to Take Medicines
+                </h2>
+                <div class="mixing-grid">
+                    <div class="mixing-card">
+                        <div class="mixing-header">
+                            <i class="fas fa-glass-whiskey"></i>
+                            <h3>With Milk</h3>
+                        </div>
+                        <div class="mixing-body">
+                            <ul>
+                                {% for item in usage_guide.mixing_methods.with_milk %}
+                                <li><i class="fas fa-check-circle"></i> {{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mixing-card">
+                        <div class="mixing-header" style="background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);">
+                            <i class="fas fa-honey"></i>
+                            <h3>With Honey</h3>
+                        </div>
+                        <div class="mixing-body">
+                            <ul>
+                                {% for item in usage_guide.mixing_methods.with_honey %}
+                                <li><i class="fas fa-check-circle"></i> {{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mixing-card">
+                        <div class="mixing-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <i class="fas fa-tint"></i>
+                            <h3>With Water</h3>
+                        </div>
+                        <div class="mixing-body">
+                            <ul>
+                                {% for item in usage_guide.mixing_methods.with_water %}
+                                <li><i class="fas fa-check-circle"></i> {{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="mixing-card">
+                        <div class="mixing-header" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <i class="fas fa-butter"></i>
+                            <h3>With Ghee</h3>
+                        </div>
+                        <div class="mixing-body">
+                            <ul>
+                                {% for item in usage_guide.mixing_methods.with_ghee %}
+                                <li><i class="fas fa-check-circle"></i> {{ item }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Precautions Section -->
+            <div class="section">
+                <h2>
+                    <span class="section-icon"><i class="fas fa-exclamation-triangle"></i></span>
+                    Important Precautions
+                </h2>
+                <div class="precautions-list">
+                    {% for precaution in usage_guide.precautions %}
+                    <div class="precaution-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>{{ precaution }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Storage Methods Section -->
+            <div class="section">
+                <h2>
+                    <span class="section-icon"><i class="fas fa-box-open"></i></span>
+                    Storage Methods
+                </h2>
+                <div class="storage-grid">
+                    {% for storage in usage_guide.storage_methods %}
+                    <div class="storage-item">
+                        <i class="fas fa-archive"></i>
+                        <span>{{ storage }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Duration Usage Section -->
+            <div class="section">
+                <h2>
+                    <span class="section-icon"><i class="fas fa-calendar-check"></i></span>
+                    Treatment Duration
+                </h2>
+                <div class="duration-timeline">
+                    {% for duration in usage_guide.duration_usage %}
+                    <div class="duration-item">
+                        <span class="duration-type">{{ duration.split(':')[0] }}</span>
+                        <span class="duration-desc">{{ duration.split(':')[1] if ':' in duration else duration }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <div class="info-box">
+                <h3><i class="fas fa-info-circle"></i> Consult Your Practitioner</h3>
+                <p>Always follow the specific instructions given by your Siddha healthcare practitioner. This guide provides general information for educational purposes.</p>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2026 Medicine Tracker - Siddha Healthcare Guidance Platform</p>
+        </div>
+    </div>
+</body>
+</html>

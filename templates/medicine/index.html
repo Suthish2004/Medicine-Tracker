@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Siddha Medicine Encyclopedia - Medicine Tracker</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .nav-bar {
+            background: #2c3e50;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .nav-links a.active {
+            background: #38ef7d;
+            color: #0f2027;
+        }
+        
+        .search-box {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .search-box input {
+            padding: 8px 15px;
+            border: none;
+            border-radius: 20px;
+            width: 200px;
+        }
+        
+        .main-content {
+            padding: 30px;
+        }
+        
+        .page-title {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #0f2027;
+        }
+        
+        .page-title h2 {
+            font-size: 2rem;
+        }
+        
+        .medicines-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .medicine-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .medicine-card:hover {
+            transform: translateY(-5px);
+            border-color: #38ef7d;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .medicine-icon {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            height: 120px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3.5rem;
+        }
+        
+        .medicine-info {
+            padding: 20px;
+        }
+        
+        .medicine-info h3 {
+            color: #0f2027;
+            margin-bottom: 10px;
+            font-size: 1.4rem;
+        }
+        
+        .medicine-info .ingredients {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .medicine-info .benefits-preview {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        
+        .benefit-tag {
+            background: #e8f5e9;
+            color: #27ae60;
+            padding: 4px 10px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+        }
+        
+        .medicine-link {
+            display: inline-block;
+            margin-top: 15px;
+            color: #11998e;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        
+        .medicine-link:hover {
+            text-decoration: underline;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .nav-bar {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .medicines-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-pills"></i> Siddha Medicine Encyclopedia</h1>
+            <p>Traditional Wisdom in Modern Healthcare</p>
+        </div>
+        
+        <div class="nav-bar">
+            <div class="nav-links">
+                <a href="/health"><i class="fas fa-home"></i> Home</a>
+                <a href="/health/acne"><i class="fas fa-user-md"></i> Health Conditions</a>
+                <a href="/medicine" class="active"><i class="fas fa-pills"></i> Medicine Encyclopedia</a>
+                <a href="/health/how-to-use"><i class="fas fa-book-medical"></i> Usage Guide</a>
+                <a href="/maps/hospitals"><i class="fas fa-hospital"></i> Nearby Hospitals</a>
+                <a href="/maps/medical-shops"><i class="fas fa-store"></i> Medical Shops</a>
+            </div>
+            <div class="search-box">
+                <input type="text" placeholder="Search medicines...">
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="page-title">
+                <h2><i class="fas fa-book-medical"></i> Knowledge Base</h2>
+                <p>Explore detailed information about Siddha medicines</p>
+            </div>
+            
+            <div class="medicines-grid">
+                {% for medicine in medicines %}
+                <div class="medicine-card" onclick="window.location.href='/medicine/{{ medicine.id }}'">
+                    <div class="medicine-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div class="medicine-info">
+                        <h3>{{ medicine.name }}</h3>
+                        <p class="ingredients"><strong>Key Ingredients:</strong> {{ medicine.ingredients[:2]|join(', ') }}{% if medicine.ingredients|length > 2 %} and more{% endif %}</p>
+                        <div class="benefits-preview">
+                            {% for benefit in medicine.benefits[:3] %}
+                            <span class="benefit-tag">{{ benefit }}</span>
+                            {% endfor %}
+                        </div>
+                        <span class="medicine-link">View Details <i class="fas fa-arrow-right"></i></span>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2026 Medicine Tracker - Siddha Healthcare Guidance Platform</p>
+        </div>
+    </div>
+    
+    <script>
+        // Search functionality
+        document.querySelector('.search-box input').addEventListener('keyup', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const cards = document.querySelectorAll('.medicine-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('h3').textContent.toLowerCase();
+                const desc = card.querySelector('.ingredients').textContent.toLowerCase();
+                
+                if (title.includes(searchTerm) || desc.includes(searchTerm)) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>

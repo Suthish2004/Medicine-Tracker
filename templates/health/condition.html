@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ condition.name }} - Siddha Health Solutions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .nav-bar {
+            background: #2c3e50;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+        }
+        
+        .sidebar h3 {
+            color: #1e3c72;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        
+        .sidebar-list {
+            list-style: none;
+        }
+        
+        .sidebar-list li {
+            margin-bottom: 10px;
+        }
+        
+        .sidebar-list a {
+            display: block;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        .sidebar-list a:hover,
+        .sidebar-list a.active {
+            background: #667eea;
+            color: white;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .condition-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .condition-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+        
+        .condition-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .section h3 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .list-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+        }
+        
+        .list-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .list-item i {
+            color: #667eea;
+            margin-top: 3px;
+        }
+        
+        .foods-avoid {
+            border-left-color: #e74c3c;
+        }
+        
+        .foods-avoid .list-item i {
+            color: #e74c3c;
+        }
+        
+        .foods-eat {
+            border-left-color: #27ae60;
+        }
+        
+        .foods-eat .list-item i {
+            color: #27ae60;
+        }
+        
+        .medicine-card {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+        
+        .medicine-card h4 {
+            margin-bottom: 8px;
+            font-size: 1.1rem;
+        }
+        
+        .medicine-card p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+        
+        .remedy-card {
+            background: #fff3cd;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 15px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .remedy-card h4 {
+            color: #856404;
+            margin-bottom: 8px;
+        }
+        
+        .remedy-card p {
+            color: #856404;
+            font-size: 0.9rem;
+        }
+        
+        .lifestyle-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .lifestyle-item i {
+            color: #27ae60;
+            font-size: 1.3rem;
+            width: 30px;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+        
+        @media (max-width: 1024px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .list-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-heartbeat"></i> Siddha Health Solutions</h1>
+        </div>
+        
+        <div class="nav-bar">
+            <div class="nav-links">
+                <a href="/health"><i class="fas fa-home"></i> Home</a>
+                <a href="/health/acne"><i class="fas fa-user-md"></i> Health Conditions</a>
+                <a href="/medicine"><i class="fas fa-pills"></i> Medicine Encyclopedia</a>
+                <a href="/health/how-to-use"><i class="fas fa-book-medical"></i> Usage Guide</a>
+                <a href="/maps/hospitals"><i class="fas fa-hospital"></i> Nearby Hospitals</a>
+                <a href="/maps/medical-shops"><i class="fas fa-store"></i> Medical Shops</a>
+            </div>
+        </div>
+        
+        <div class="content-wrapper">
+            <aside class="sidebar">
+                <h3><i class="fas fa-list"></i> All Conditions</h3>
+                <ul class="sidebar-list">
+                    {% for c in all_conditions %}
+                    <li>
+                        <a href="/health/{{ c.id }}" {% if c.id == condition.id %}class="active"{% endif %}>
+                            {{ c.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </aside>
+            
+            <main class="main-content">
+                <div class="condition-header">
+                    <h2><i class="fas fa-stethoscope"></i> {{ condition.name }}</h2>
+                    <p>{{ condition.description }}</p>
+                </div>
+                
+                <!-- Causes Section -->
+                <div class="section">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-question-circle"></i></span>
+                        Causes
+                    </h3>
+                    <div class="list-grid">
+                        {% for cause in condition.causes %}
+                        <div class="list-item">
+                            <i class="fas fa-times-circle"></i>
+                            <span>{{ cause }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Foods to Eat Section -->
+                <div class="section foods-eat">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-carrot"></i></span>
+                        Foods to Eat
+                    </h3>
+                    <div class="list-grid">
+                        {% for food in condition.foods_to_eat %}
+                        <div class="list-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>{{ food }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Foods to Avoid Section -->
+                <div class="section foods-avoid">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-ban"></i></span>
+                        Foods to Avoid
+                    </h3>
+                    <div class="list-grid">
+                        {% for food in condition.foods_to_avoid %}
+                        <div class="list-item">
+                            <i class="fas fa-times-circle"></i>
+                            <span>{{ food }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Siddha Medicines Section -->
+                <div class="section">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-pills"></i></span>
+                        Recommended Siddha Medicines
+                    </h3>
+                    <div class="list-grid">
+                        {% for medicine in condition.medicines %}
+                        <div class="medicine-card">
+                            <h4><i class="fas fa-capsules"></i> {{ medicine }}</h4>
+                            <p>Consult a Siddha practitioner for dosage</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Home Remedies Section -->
+                <div class="section">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-home"></i></span>
+                        Home Remedies
+                    </h3>
+                    <div class="list-grid">
+                        {% for remedy in condition.home_remedies %}
+                        <div class="remedy-card">
+                            <h4><i class="fas fa-leaf"></i> Remedy</h4>
+                            <p>{{ remedy }}</p>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Lifestyle Practices Section -->
+                <div class="section">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-spa"></i></span>
+                        Lifestyle Practices
+                    </h3>
+                    <div>
+                        {% for practice in condition.lifestyle %}
+                        <div class="lifestyle-item">
+                            <i class="fas fa-heart"></i>
+                            <span>{{ practice }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px; padding: 20px; background: #e8f5e9; border-radius: 15px;">
+                    <h4 style="color: #27ae60; margin-bottom: 10px;"><i class="fas fa-info-circle"></i> Important Note</h4>
+                    <p style="color: #333;">Consult a qualified Siddha practitioner before starting any treatment. These are general guidelines based on traditional Siddha medicine.</p>
+                </div>
+            </main>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2026 Medicine Tracker - Siddha Healthcare Guidance Platform</p>
+        </div>
+    </div>
+</body>
+</html>

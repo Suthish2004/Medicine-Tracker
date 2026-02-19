@@ -2,17 +2,25 @@ import os
 import re
 import json
 from datetime import datetime
-from flask import Flask, request, jsonify, send_from_directory
-from twilio.twiml.messaging_response import MessagingResponse # Use this for replies
+from flask import Flask, request, jsonify, send_from_directory, render_template
+from twilio.twiml.messaging_response import MessagingResponse
 from twilio.rest import Client
 from flask_cors import CORS
-from dotenv import load_dotenv # Make sure python-dotenv is installed
-from uuid import uuid4 # Make sure uuid is imported
+from dotenv import load_dotenv
+from uuid import uuid4
 from apscheduler.schedulers.background import BackgroundScheduler
 
-app = Flask(__name__)
+# Import blueprints from routes
+from routes.health_routes import health_bp, medicine_bp, maps_bp
+
+app = Flask(__name__, template_folder='templates')
 CORS(app)
-load_dotenv() # Load variables from .env file
+load_dotenv()
+
+# Register blueprints
+app.register_blueprint(health_bp)
+app.register_blueprint(medicine_bp)
+app.register_blueprint(maps_bp)
 
 # --- TWILIO CREDENTIALS ---
 # Reads credentials from your .env file
@@ -238,11 +246,11 @@ def send_scheduled_whatsapp(order_number, phone_number, message_text):
             from_=TWILIO_WHATSAPP_SANDBOX_NUMBER,
             to=whatsapp_number
         )
-        print(f"✅ Scheduled message sent to {phone_number} for order {order_number}")
+        print("Scheduled message sent to %s for order %s" % (phone_number, order_number))
         print(f"Message SID: {message.sid}")
         return True
     except Exception as e:
-        print(f"❌ Error sending scheduled message: {e}")
+        print("Error sending scheduled message: %s" % e)
         return False
 
 @app.route("/schedule-message", methods=['POST'])
@@ -278,7 +286,7 @@ def schedule_message():
             replace_existing=True
         )
         
-        print(f"✅ Message scheduled for {order_number}")
+        print("Message scheduled for %s" % order_number)
         print(f"   Date: {send_date}, Time: {send_time}")
         print(f"   Phone: {phone_number}")
         
@@ -301,7 +309,7 @@ if __name__ == "__main__":
     # Start the scheduler
     if not scheduler.running:
         scheduler.start()
-        print("✅ Message scheduler started")
+        print("[OK] Message scheduler started")
 
     print("Starting Flask server...")
     print(f"Your website is available at: http://127.0.0.1:8000")

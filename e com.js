@@ -1,9 +1,45 @@
 // Product Data
 const products = [
-  { id: 1, name: "iPhone 15 Pro Max", brand: "Apple", price: 1299, img: "iphone.jpg" },
-  { id: 2, name: "Samsung Galaxy S24 Ultra", brand: "Samsung", price: 1199, img: "samsung.jpg" },
-  { id: 3, name: "Sony WH-1000XM5 Headphones", brand: "Sony", price: 349, img: "sony.jpg" },
-  { id: 4, name: "Nike Air Zoom Pegasus", brand: "Nike", price: 120, img: "nike.jpg" }
+  { 
+    id: 1, 
+    name: "Paracetamol 500mg", 
+    brand: "Generic", 
+    price: 25.50, 
+    img: "https://5.imimg.com/data5/SELLER/Default/2022/9/II/QY/GL/13659046/paracetamol-tablet-500x500.jpg",
+    description: "For relief of mild to moderate pain and fever",
+    allergies: ["Paracetamol"],
+    category: "Pain Relief"
+  },
+  { 
+    id: 2, 
+    name: "Ibuprofen 400mg", 
+    brand: "Generic", 
+    price: 35.00, 
+    img: "https://5.imimg.com/data5/SELLER/Default/2021/12/II/EA/TO/13659046/ibuprofen-tablets-500x500.jpg",
+    description: "For relief of pain, fever, and inflammation",
+    allergies: ["Ibuprofen", "Aspirin"],
+    category: "Pain Relief"
+  },
+  { 
+    id: 3, 
+    name: "Cetirizine 10mg", 
+    brand: "Zyrtec", 
+    price: 45.00, 
+    img: "https://5.imimg.com/data5/SELLER/Default/2021/7/II/VA/II/13659046/cetirizine-10-mg-tablet-500x500.jpg",
+    description: "Antihistamine for allergy relief",
+    allergies: ["Cetirizine"],
+    category: "Allergy"
+  },
+  { 
+    id: 4, 
+    name: "Omeprazole 20mg", 
+    brand: "Prilosec", 
+    price: 55.00, 
+    img: "https://5.imimg.com/data5/SELLER/Default/2021/7/II/VA/II/13659046/omeprazole-20-mg-capsule-500x500.jpg",
+    description: "For heartburn and acid reflux",
+    allergies: ["Omeprazole"],
+    category: "Stomach"
+  }
 ];
 
 let cartCount = 0;

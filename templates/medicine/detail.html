@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ medicine.name }} - Siddha Medicine Encyclopedia</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            color: white;
+            padding: 20px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 5px;
+        }
+        
+        .nav-bar {
+            background: #2c3e50;
+            padding: 12px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 6px 12px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        
+        .nav-links a:hover {
+            background: rgba(255,255,255,0.1);
+        }
+        
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+        }
+        
+        .sidebar {
+            width: 280px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-right: 1px solid #e0e0e0;
+            overflow-y: auto;
+        }
+        
+        .sidebar h3 {
+            color: #0f2027;
+            margin-bottom: 15px;
+            font-size: 1.1rem;
+            border-bottom: 2px solid #38ef7d;
+            padding-bottom: 10px;
+        }
+        
+        .sidebar-list {
+            list-style: none;
+        }
+        
+        .sidebar-list li {
+            margin-bottom: 10px;
+        }
+        
+        .sidebar-list a {
+            display: block;
+            padding: 10px 15px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-size: 0.95rem;
+        }
+        
+        .sidebar-list a:hover,
+        .sidebar-list a.active {
+            background: #38ef7d;
+            color: #0f2027;
+        }
+        
+        .main-content {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+        }
+        
+        .medicine-header {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 25px;
+        }
+        
+        .medicine-icon {
+            width: 80px;
+            height: 80px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: #11998e;
+        }
+        
+        .medicine-header h2 {
+            font-size: 2rem;
+        }
+        
+        .medicine-header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+        
+        .section {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .section h3 {
+            color: #0f2027;
+            margin-bottom: 20px;
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .info-card {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 4px solid #11998e;
+        }
+        
+        .info-card h4 {
+            color: #0f2027;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .info-card p {
+            color: #666;
+            line-height: 1.6;
+        }
+        
+        .ingredients-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .ingredient-tag {
+            background: #e8f5e9;
+            color: #27ae60;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+        
+        .benefits-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 15px;
+        }
+        
+        .benefit-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            background: #e8f5e9;
+            border-radius: 10px;
+        }
+        
+        .benefit-item i {
+            color: #27ae60;
+            margin-top: 3px;
+        }
+        
+        .side-effects-section {
+            border-left-color: #e74c3c;
+        }
+        
+        .side-effects-section .section-icon {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        }
+        
+        .warning-card {
+            background: #fee;
+            border-left-color: #e74c3c;
+        }
+        
+        .warning-card h4 {
+            color: #c0392b;
+        }
+        
+        .warning-card p {
+            color: #c0392b;
+        }
+        
+        .precaution-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 15px;
+            background: #fee;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .precaution-item i {
+            color: #e74c3c;
+        }
+        
+        .dosage-card {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            text-align: center;
+        }
+        
+        .dosage-card h4 {
+            color: white;
+            margin-bottom: 10px;
+        }
+        
+        .dosage-card p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+        }
+        
+        .footer {
+            background: #2c3e50;
+            color: white;
+            text-align: center;
+            padding: 15px;
+        }
+        
+        @media (max-width: 1024px) {
+            .content-wrapper {
+                flex-direction: column;
+            }
+            
+            .sidebar {
+                width: 100%;
+                border-right: none;
+                border-bottom: 1px solid #e0e0e0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            
+            .medicine-header {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .info-grid,
+            .benefits-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-pills"></i> Siddha Medicine Encyclopedia</h1>
+        </div>
+        
+        <div class="nav-bar">
+            <div class="nav-links">
+                <a href="/health"><i class="fas fa-home"></i> Home</a>
+                <a href="/health/acne"><i class="fas fa-user-md"></i> Health Conditions</a>
+                <a href="/medicine"><i class="fas fa-pills"></i> Medicine Encyclopedia</a>
+                <a href="/health/how-to-use"><i class="fas fa-book-medical"></i> Usage Guide</a>
+                <a href="/maps/hospitals"><i class="fas fa-hospital"></i> Nearby Hospitals</a>
+                <a href="/maps/medical-shops"><i class="fas fa-store"></i> Medical Shops</a>
+            </div>
+        </div>
+        
+        <div class="content-wrapper">
+            <aside class="sidebar">
+                <h3><i class="fas fa-list"></i> All Medicines</h3>
+                <ul class="sidebar-list">
+                    {% for m in all_medicines %}
+                    <li>
+                        <a href="/medicine/{{ m.id }}" {% if m.id == medicine.id %}class="active"{% endif %}>
+                            {{ m.name }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </aside>
+            
+            <main class="main-content">
+                <div class="medicine-header">
+                    <div class="medicine-icon">
+                        <i class="fas fa-leaf"></i>
+                    </div>
+                    <div>
+                        <h2>{{ medicine.name }}</h2>
+                        <p>Complete Transparency Information</p>
+                    </div>
+                </div>
+                
+                <!-- Ingredients Section -->
+                <div class="section">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-flask"></i></span>
+                        Ingredients
+                    </h3>
+                    <div class="ingredients-list">
+                        {% for ingredient in medicine.ingredients %}
+                        <span class="ingredient-tag">
+                            <i class="fas fa-check-circle"></i> {{ ingredient }}
+                        </span>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Transparency Information -->
+                <div class="section">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-info-circle"></i></span>
+                        Transparency Information
+                    </h3>
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h4><i class="fas fa-map-marker-alt"></i> Farming Location</h4>
+                            <p>{{ medicine.farming_location }}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4><i class="fas fa-industry"></i> Manufacturing Type</h4>
+                            <p>{{ medicine.manufacturing_type }}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4><i class="fas fa-mortar-pestle"></i> Preparation Method</h4>
+                            <p>{{ medicine.preparation_method }}</p>
+                        </div>
+                        <div class="info-card">
+                            <h4><i class="fas fa-truck"></i> Transport Method</h4>
+                            <p>{{ medicine.transport_method }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Dosage & Usage -->
+                <div class="section">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-prescription-bottle"></i></span>
+                        Dosage & Usage
+                    </h3>
+                    <div class="info-grid">
+                        <div class="dosage-card">
+                            <h4><i class="fas fa-weight-hanging"></i> Dosage</h4>
+                            <p>{{ medicine.dosage }}</p>
+                        </div>
+                        <div class="dosage-card">
+                            <h4><i class="fas fa-clock"></i> When to Take</h4>
+                            <p>{{ medicine.when_to_take }}</p>
+                        </div>
+                        <div class="dosage-card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <h4><i class="fas fa-calendar-alt"></i> Treatment Duration</h4>
+                            <p>{{ medicine.treatment_duration }}</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Benefits Section -->
+                <div class="section">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-heart"></i></span>
+                        Health Benefits
+                    </h3>
+                    <div class="benefits-grid">
+                        {% for benefit in medicine.benefits %}
+                        <div class="benefit-item">
+                            <i class="fas fa-check-circle"></i>
+                            <span>{{ benefit }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Side Effects Section -->
+                <div class="section side-effects-section">
+                    <h3>
+                        <span class="section-icon"><i class="fas fa-exclamation-triangle"></i></span>
+                        Possible Side Effects
+                    </h3>
+                    <div class="benefits-grid">
+                        {% for side_effect in medicine.side_effects %}
+                        <div class="benefit-item" style="background: #fee;">
+                            <i class="fas fa-exclamation-circle" style="color: #e74c3c;"></i>
+                            <span>{{ side_effect }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <!-- Who Should Avoid -->
+                <div class="section">
+                    <h3>
+                        <span class="section-icon" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);"><i class="fas fa-ban"></i></span>
+                        Who Should Avoid
+                    </h3>
+                    <div>
+                        {% for person in medicine.who_should_avoid %}
+                        <div class="precaution-item">
+                            <i class="fas fa-times-circle"></i>
+                            <span>{{ person }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px; padding: 20px; background: #fff3cd; border-radius: 15px;">
+                    <h4 style="color: #856404; margin-bottom: 10px;"><i class="fas fa-info-circle"></i> Important Note</h4>
+                    <p style="color: #856404;">Consult a qualified Siddha practitioner before using any medicine. This information is for educational purposes only.</p>
+                </div>
+            </main>
+        </div>
+        
+        <div class="footer">
+            <p>&copy; 2026 Medicine Tracker - Siddha Healthcare Guidance Platform</p>
+        </div>
+    </div>
+</body>
+</html>

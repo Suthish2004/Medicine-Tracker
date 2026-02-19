@@ -31,6 +31,61 @@
       ],
       "nextKitId": 3
     },
+    "3": {
+      "userId": 3,
+      "username": "User 3",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 6,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-11-06",
+          "deliveryDate": "2025-11-08",
+          "notes": "",
+          "createdAt": "2025-11-06T18:36:28.779Z"
+        },
+        {
+          "id": 2,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 3,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2026-01-07",
+          "deliveryDate": "2026-01-09",
+          "notes": "",
+          "createdAt": "2026-01-07T07:24:35.451Z"
+        },
+        {
+          "id": 3,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2026-01-07",
+          "deliveryDate": "2026-01-09",
+          "notes": "",
+          "createdAt": "2026-01-07T08:56:56.864Z"
+        },
+        {
+          "id": 4,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 4,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2026-02-03",
+          "deliveryDate": "2026-02-05",
+          "notes": "",
+          "createdAt": "2026-02-03T14:28:22.937Z"
+        }
+      ],
+      "nextKitId": 5
+    },
     "15": {
       "userId": 15,
       "username": "User 15",
@@ -321,9 +376,59 @@
         }
       ],
       "nextKitId": 2
+    },
+    "24": {
+      "userId": 24,
+      "username": "User 24",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "covid",
+          "kitName": "COVID Protection Kit",
+          "quantity": 5,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-31",
+          "deliveryDate": "2025-11-02",
+          "notes": "",
+          "createdAt": "2025-10-31T09:40:25.362Z"
+        },
+        {
+          "id": 2,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 6,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-10-31",
+          "deliveryDate": "2025-11-02",
+          "notes": "",
+          "createdAt": "2025-10-31T13:56:51.915Z"
+        }
+      ],
+      "nextKitId": 3
+    },
+    "26": {
+      "userId": 26,
+      "username": "User 26",
+      "kits": [
+        {
+          "id": 1,
+          "kitType": "fever",
+          "kitName": "Fever Kit",
+          "quantity": 13,
+          "details": "",
+          "status": "requested",
+          "requestDate": "2025-11-07",
+          "deliveryDate": "2025-11-09",
+          "notes": "",
+          "createdAt": "2025-11-07T08:11:50.138Z"
+        }
+      ],
+      "nextKitId": 2
     }
   },
-  "globalNextId": 22,
+  "globalNextId": 29,
   "kitTypes": [
     {
       "value": "firstAid",
