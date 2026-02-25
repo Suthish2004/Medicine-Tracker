@@ -195,5 +195,48 @@
         };
     </script>
 
+<!-- Bottom Navigation -->
+<style>
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background-color: #ffffff;
+    display: flex;
+    justify-content: space-around;
+    padding: 10px 0;
+    border-top: 2px solid #ccc;
+    z-index: 100;
+    box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.15);
+  }
+  .bottom-nav a {
+    text-decoration: none;
+    color: #666;
+    font-size: 13px;
+    text-align: center;
+    flex: 1;
+    transition: color 0.3s;
+  }
+  .bottom-nav a.active {
+    color: #007BFF;
+    font-weight: bold;
+  }
+  .bottom-nav i {
+    font-size: 22px;
+    display: block;
+    margin-bottom: 4px;
+  }
+</style>
+
+<!-- 📌 Bottom Navigation -->
+<div class="bottom-nav">
+  <a href="category.html"><i class="fa-solid fa-store"></i><span>Shop</span></a>
+  <a href="medicine.html" class="active"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
+  <a href="kit.html"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
+  <a href="order.html"><i class="fa-solid fa-cart-shopping"></i><span>Orders</span></a>
+  <a href="1st.html"><i class="fa-solid fa-user"></i><span>My Profile</span></a>
+</div>
+
 </body>
 </html>
