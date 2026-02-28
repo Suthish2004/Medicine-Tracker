@@ -530,14 +530,33 @@
     `;
     document.head.appendChild(style);
 
-    // Function to add item to cart
-    window.addToCart = function(productId) {
+    // Function to add item to cart via API
+    window.addToCart = async function(productId) {
       const product = products.find(p => p.id === productId);
       if (product) {
-        let cart = JSON.parse(localStorage.getItem('cart')) || [];
-        cart.push(product);
-        localStorage.setItem('cart', JSON.stringify(cart));
-        alert(`${product.name} added to cart!`);
+        try {
+          const response = await fetch('/api/cart/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              product_id: product.id,
+              product_name: product.name,
+              price: product.price,
+              quantity: 1,
+              category: 'main'
+            })
+          });
+          
+          const result = await response.json();
+          if (result.success) {
+            alert(product.name + ' added to cart!');
+          } else {
+            alert('Error: ' + result.message);
+          }
+        } catch (error) {
+          console.error('Error adding to cart:', error);
+          alert('Error adding to cart. Please try again.');
+        }
       }
     };
 
@@ -584,7 +603,7 @@
   <a href="/category"><i class="fa-solid fa-store"></i><span>Shop</span></a>
   <a href="/medicine"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
   <a href="/kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
-  <a href="/order"><i class="fa-solid fa-cart-shopping"></i><span>Orders</span></a>
+  <a href="/cart"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></a>
   <a href="/"><i class="fa-solid fa-user"></i><span>My Profile</span></a>
 </div>
 

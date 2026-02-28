@@ -424,6 +424,7 @@
           card.className = 'siddha-card group';
           card.setAttribute('data-category', medicine.category);
           card.setAttribute('data-price', medicine.price);
+          card.setAttribute('data-product-id', medicine.name.toLowerCase().replace(/\s+/g, '-'));
           card.innerHTML = `
             <div class="relative">
               <img src="${medicine.image}" 
@@ -558,8 +559,44 @@
     
     // Add to cart functionality
     $(document).ready(function() {
-      $('button').on('click', function() {
-        const medicineName = $(this).closest('.siddha-card').find('h3').text();
+      $(document).on('click', '.add-to-cart', async function() {
+        const medicineCard = $(this).closest('.siddha-card');
+        const medicineName = medicineCard.find('h3').text().trim();
+        let medicinePrice = parseFloat(medicineCard.attr('data-price')) || 0;
+        const medicineId = medicineCard.attr('data-product-id') || medicineName.replace(/\s+/g, '-').toLowerCase();
+        
+        if (!medicinePrice || medicinePrice === 0) {
+          const med = siddhaMedicines.find(m => m.name === medicineName);
+          if (med) medicinePrice = med.price;
+        }
+        
+        try {
+          const response = await fetch('/api/cart/add', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              product_id: medicineId,
+              product_name: medicineName,
+              price: medicinePrice,
+              quantity: 1,
+              category: 'siddha'
+            })
+          });
+          
+          const result = await response.json();
+          if (result.success) {
+            // Stay on page and show success message
+            alert(medicineName + ' added to cart! Price: ₹' + medicinePrice);
+          } else {
+            alert('Error: ' + result.message);
+          }
+        } catch (error) {
+          console.error('Error adding to cart:', error);
+          alert('Error adding to cart. Please try again.');
+        }
+      });
+    });
+  </script> = $(this).closest('.siddha-card').find('h3').text();
         // Add to cart logic here
         console.log(`Added ${medicineName} to cart`);
         

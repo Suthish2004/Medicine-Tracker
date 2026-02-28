@@ -1,8 +1,12 @@
 import os
 import re
 import json
+import sqlite3
+import smtplib
+from email.mime.text import MIMEText
+from email.mime.multipart import MIMEMultipart
 from datetime import datetime, timedelta
-from flask import Flask, request, jsonify, render_template
+from flask import Flask, request, jsonify, render_template, session, redirect, url_for
 from twilio.twiml.messaging_response import MessagingResponse
 from twilio.rest import Client
 from flask_cors import CORS
@@ -14,6 +18,7 @@ from apscheduler.schedulers.background import BackgroundScheduler
 from routes.health_routes import health_bp, medicine_bp, maps_bp
 
 app = Flask(__name__, template_folder='templates')
+app.secret_key = os.getenv("SECRET_KEY", "medicine-tracker-secret-key-2024")
 CORS(app)
 load_dotenv()
 
@@ -21,6 +26,65 @@ load_dotenv()
 app.register_blueprint(health_bp)
 app.register_blueprint(medicine_bp)
 app.register_blueprint(maps_bp)
+
+# =====================================================================
+# --- DATABASE INITIALIZATION ---
+# =====================================================================
+
+DATABASE_FILE = 'medicine_store.db'
+
+def init_db():
+    """Initialize the SQLite database with orders table"""
+    conn = sqlite3.connect(DATABASE_FILE)
+    cursor = conn.cursor()
+    
+    # Create orders table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS orders (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_id TEXT UNIQUE NOT NULL,
+            user_id INTEGER NOT NULL,
+            user_name TEXT,
+            user_email TEXT,
+            user_phone TEXT,
+            total_amount REAL NOT NULL,
+            status TEXT DEFAULT 'Pending',
+            delivery_address TEXT,
+            payment_method TEXT,
+            order_date TEXT NOT NULL,
+            delivery_date TEXT,
+            notes TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    
+    # Create order_items table
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS order_items (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            order_id TEXT NOT NULL,
+            product_id TEXT,
+            product_name TEXT NOT NULL,
+            price REAL NOT NULL,
+            quantity INTEGER NOT NULL,
+            subtotal REAL NOT NULL,
+            category TEXT,
+            FOREIGN KEY (order_id) REFERENCES orders(order_id)
+        )
+    ''')
+    
+    conn.commit()
+    conn.close()
+    print("Database initialized successfully!")
+
+def get_db_connection():
+    """Get a database connection"""
+    conn = sqlite3.connect(DATABASE_FILE)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+# Initialize database on startup
+init_db()
 
 # --- TWILIO CREDENTIALS ---
 ACCOUNT_SID = os.getenv("ACCOUNT_SID")
@@ -32,12 +96,697 @@ client = Client(ACCOUNT_SID, AUTH_TOKEN) if all([ACCOUNT_SID, AUTH_TOKEN]) else 
 if not client:
     print("!!! ERROR: Twilio ACCOUNT_SID or AUTH_TOKEN not found in .env file.")
 
+# =====================================================================
+# --- CART FUNCTIONS (Session-Based) ---
+# =====================================================================
+
+def get_cart():
+    """Get cart from session"""
+    if 'cart' not in session:
+        session['cart'] = []
+    return session['cart']
+
+def save_cart(cart):
+    """Save cart to session"""
+    session['cart'] = cart
+    session.modified = True
+
+def generate_unique_id():
+    """Generate a unique cart item ID"""
+    return str(uuid4())
+
+# =====================================================================
+# --- CART API ROUTES ---
+# =====================================================================
+
+@app.route('/api/cart/add', methods=['POST'])
+def api_cart_add():
+    """Add item to cart"""
+    try:
+        data = request.get_json()
+        
+        # Validate required fields
+        product_id = data.get('product_id')
+        product_name = data.get('product_name')
+        price = data.get('price')
+        quantity = data.get('quantity', 1)
+        category = data.get('category', 'main')
+        
+        if not product_id or not product_name or not price:
+            return jsonify({"success": False, "message": "Missing required fields"}), 400
+        
+        # Validate price is a number
+        try:
+            price = float(price)
+            if price <= 0:
+                return jsonify({"success": False, "message": "Invalid price"}), 400
+        except (ValueError, TypeError):
+            return jsonify({"success": False, "message": "Invalid price format"}), 400
+        
+        # Get current cart
+        cart = get_cart()
+        
+        # Check if item already exists in cart
+        for item in cart:
+            if item['product_id'] == product_id and item['category'] == category:
+                # Update quantity
+                item['quantity'] += quantity
+                item['subtotal'] = item['price'] * item['quantity']
+                save_cart(cart)
+                return jsonify({
+                    "success": True, 
+                    "message": "Cart updated",
+                    "cart_count": len(cart)
+                })
+        
+        # Add new item to cart
+        cart_item = {
+            'id': generate_unique_id(),
+            'product_id': product_id,
+            'product_name': product_name,
+            'price': price,
+            'quantity': quantity,
+            'subtotal': price * quantity,
+            'category': category
+        }
+        cart.append(cart_item)
+        save_cart(cart)
+        
+        return jsonify({
+            "success": True, 
+            "message": "Added to cart",
+            "cart_count": len(cart)
+        })
+        
+    except Exception as e:
+        print(f"Error adding to cart: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+@app.route('/api/cart', methods=['GET'])
+def api_cart_get():
+    """Get cart items"""
+    try:
+        cart = get_cart()
+        
+        # Calculate grand total
+        grand_total = sum(item.get('subtotal', 0) for item in cart)
+        
+        return jsonify({
+            "success": True,
+            "cart": cart,
+            "cart_count": len(cart),
+            "grand_total": grand_total
+        })
+    except Exception as e:
+        print(f"Error getting cart: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+@app.route('/api/cart/update', methods=['POST'])
+def api_cart_update():
+    """Update cart item quantity"""
+    try:
+        data = request.get_json()
+        item_id = data.get('item_id')
+        quantity = data.get('quantity')
+        
+        if not item_id or quantity is None:
+            return jsonify({"success": False, "message": "Missing required fields"}), 400
+        
+        try:
+            quantity = int(quantity)
+            if quantity < 1:
+                # Remove item if quantity is less than 1
+                return api_cart_remove_internal(item_id)
+        except ValueError:
+            return jsonify({"success": False, "message": "Invalid quantity"}), 400
+        
+        cart = get_cart()
+        
+        for item in cart:
+            if item['id'] == item_id:
+                item['quantity'] = quantity
+                item['subtotal'] = item['price'] * quantity
+                save_cart(cart)
+                
+                grand_total = sum(i.get('subtotal', 0) for i in cart)
+                
+                return jsonify({
+                    "success": True,
+                    "message": "Cart updated",
+                    "cart": cart,
+                    "grand_total": grand_total
+                })
+        
+        return jsonify({"success": False, "message": "Item not found"}), 404
+        
+    except Exception as e:
+        print(f"Error updating cart: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+def api_cart_remove_internal(item_id):
+    """Internal function to remove item from cart"""
+    cart = get_cart()
+    cart = [item for item in cart if item['id'] != item_id]
+    save_cart(cart)
+    
+    grand_total = sum(item.get('subtotal', 0) for item in cart)
+    
+    return jsonify({
+        "success": True,
+        "message": "Item removed",
+        "cart": cart,
+        "cart_count": len(cart),
+        "grand_total": grand_total
+    })
+
+@app.route('/api/cart/remove', methods=['POST'])
+def api_cart_remove():
+    """Remove item from cart"""
+    try:
+        data = request.get_json()
+        item_id = data.get('item_id')
+        
+        if not item_id:
+            return jsonify({"success": False, "message": "Missing item_id"}), 400
+        
+        return api_cart_remove_internal(item_id)
+        
+    except Exception as e:
+        print(f"Error removing from cart: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+@app.route('/api/cart/clear', methods=['POST'])
+def api_cart_clear():
+    """Clear entire cart"""
+    try:
+        save_cart([])
+        return jsonify({
+            "success": True,
+            "message": "Cart cleared",
+            "cart_count": 0
+        })
+    except Exception as e:
+        print(f"Error clearing cart: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+# =====================================================================
+# --- CART PAGE ROUTE ---
+# =====================================================================
+
+@app.route('/cart')
+def serve_cart():
+    """Serve cart page"""
+    # Cart can be viewed without login, but checkout requires login
+    return render_template("user/cart.html")
+
+@app.route('/api/user/login-status', methods=['GET'])
+def api_login_status():
+    """Check if user is logged in"""
+    if 'user_id' in session:
+        return jsonify({
+            "logged_in": True,
+            "user_id": session.get('user_id'),
+            "username": session.get('username', ''),
+            "email": session.get('email', ''),
+            "phone": session.get('phone', '')
+        })
+    return jsonify({"logged_in": False}), 401
+
 # --- JSON FILE PATHS ---
 ORDERS_FILE = "medicine_orders.json"
 LOGIN_FILE = "login_data.json"
 KITS_FILE = "medicine_kits.json"
 SCHEDULES_FILE = "medicine_schedules.json"
 AVAILABILITY_FILE = "medicine_availability.json"
+
+# =====================================================================
+# --- EMAIL UTILITY FUNCTIONS ---
+# =====================================================================
+
+def send_email(to_email, subject, html_body):
+    """
+    Send HTML email to the given email address.
+    
+    Args:
+        to_email: Recipient email address
+        subject: Email subject
+        html_body: HTML content of the email
+    
+    Returns:
+        bool: True if successful, False otherwise
+    """
+    try:
+        email_user = os.getenv("EMAIL_USER")
+        email_pass = os.getenv("EMAIL_PASS")
+        
+        if not email_user or not email_pass:
+            print("Email credentials not configured. Email not sent.")
+            return False
+        
+        # Create message
+        msg = MIMEMultipart('alternative')
+        msg['Subject'] = subject
+        msg['From'] = email_user
+        msg['To'] = to_email
+        
+        # Attach HTML part
+        html_part = MIMEText(html_body, 'html')
+        msg.attach(html_part)
+        
+        # Connect to Gmail SMTP and send
+        with smtplib.SMTP('smtp.gmail.com', 587) as server:
+            server.starttls()
+            server.login(email_user, email_pass)
+            server.sendmail(email_user, to_email, msg.as_string())
+        
+        print(f"Email sent successfully to {to_email}")
+        return True
+    except Exception as e:
+        print(f"Email sending failed: {e}")
+        return False
+
+
+def generate_order_email_html(order, user_name, store_name="Siddha Medicine Store"):
+    """
+    Generate HTML email for order confirmation.
+    
+    Args:
+        order: Order dictionary containing order details
+        user_name: Name of the user who placed the order
+        store_name: Name of the store
+    
+    Returns:
+        str: HTML formatted email body
+    """
+    order_number = order.get('orderNumber', order.get('order_id', 'N/A'))
+    order_date = order.get('orderDate', 'N/A')
+    delivery_date = order.get('deliveryDate', 'N/A')
+    status = order.get('status', 'Pending')
+    
+    # Calculate total and build medicines list - support both old and new format
+    medicines = order.get('medicines', order.get('items', []))
+    medicines_html = []
+    total_price = 0.0
+    
+    for med in medicines:
+        name = med.get('name', med.get('product_name', 'Unknown'))
+        qty = med.get('quantity', 0)
+        price = med.get('price', 0.0)
+        subtotal = med.get('subtotal', price * qty)
+        total_price += subtotal
+        medicines_html.append(f"""
+        <tr>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd;">{name}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: center;">{qty}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right;">₹{price:.2f}</td>
+            <td style="padding: 10px; border-bottom: 1px solid #ddd; text-align: right;">₹{subtotal:.2f}</td>
+        </tr>
+        """)
+    
+    medicines_rows = "".join(medicines_html) if medicines_html else "<tr><td colspan='4' style='padding: 10px;'>No items</td></tr>"
+    
+    html = f"""
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    </head>
+    <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; padding: 20px;">
+        <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); padding: 30px; border-radius: 10px 10px 0 0;">
+            <h1 style="color: white; margin: 0; text-align: center;">📦 Order Confirmation</h1>
+        </div>
+        
+        <div style="background: #f9f9f9; padding: 30px; border-radius: 0 0 10px 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+            <p>Dear <strong>{user_name}</strong>,</p>
+            
+            <p>Thank you for your order! We have received your order and it is being processed.</p>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="margin-top: 0; color: #333;">Order Details</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <tr>
+                        <td style="padding: 8px 0; color: #666;"><strong>Order ID:</strong></td>
+                        <td style="padding: 8px 0;">{order_number}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; color: #666;"><strong>Order Date:</strong></td>
+                        <td style="padding: 8px 0;">{order_date}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; color: #666;"><strong>Delivery Date:</strong></td>
+                        <td style="padding: 8px 0;">{delivery_date}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 8px 0; color: #666;"><strong>Status:</strong></td>
+                        <td style="padding: 8px 0;"><span style="background: #ffc107; padding: 3px 10px; border-radius: 15px; font-size: 12px;">{status}</span></td>
+                    </tr>
+                </table>
+            </div>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h3 style="margin-top: 0; color: #333;">Products</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #f5f5f5;">
+                            <th style="padding: 10px; text-align: left; border-bottom: 2px solid #ddd;">Product</th>
+                            <th style="padding: 10px; text-align: center; border-bottom: 2px solid #ddd;">Qty</th>
+                            <th style="padding: 10px; text-align: right; border-bottom: 2px solid #ddd;">Price</th>
+                            <th style="padding: 10px; text-align: right; border-bottom: 2px solid #ddd;">Subtotal</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {medicines_rows}
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="3" style="padding: 15px 10px; text-align: right; font-size: 18px;"><strong>Total:</strong></td>
+                            <td style="padding: 15px 10px; text-align: right; font-size: 18px; color: #28a745;"><strong>₹{total_price:.2f}</strong></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+            
+            <div style="background: white; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <p style="margin: 0;"><strong>Store:</strong> {store_name}</p>
+            </div>
+            
+            <p style="color: #666; font-size: 14px; margin-top: 30px;">
+                If you have any questions, please contact us.
+            </p>
+            
+            <p style="color: #666; margin-top: 30px;">
+                Best regards,<br>
+                <strong>{store_name}</strong>
+            </p>
+        </div>
+        
+        <div style="text-align: center; padding: 20px; color: #999; font-size: 12px;">
+            <p>This is an automated email. Please do not reply.</p>
+        </div>
+    </body>
+    </html>
+    """
+    return html
+
+
+# =====================================================================
+# --- TWILIO UTILITY FUNCTIONS ---
+# =====================================================================
+
+def format_phone_number(phone):
+    """
+    Convert phone number to +91 format if needed.
+    Handles: 1234567890, 12345 67890, +91 1234567890, 0911234567890
+    Returns: +91XXXXXXXXXX format
+    """
+    if not phone:
+        return None
+    
+    # Remove all non-digit characters
+    digits = re.sub(r'\D', '', phone)
+    
+    # If it starts with 91 and has 12 digits, remove 91
+    if digits.startswith('91') and len(digits) == 12:
+        digits = digits[2:]
+    
+    # If it doesn't start with 91, add it
+    if not digits.startswith('91') and len(digits) == 10:
+        digits = '91' + digits
+    
+    # Return in +91 format
+    if len(digits) == 12 and digits.startswith('91'):
+        return f"+{digits}"
+    
+    return phone  # Return original if can't convert
+
+
+def send_sms(phone, message):
+    """
+    Send SMS to the given phone number.
+    
+    Args:
+        phone: Phone number (will be converted to +91 format)
+        message: Message body to send
+    
+    Returns:
+        bool: True if successful, False otherwise
+    """
+    if not client:
+        print("Twilio client not configured. SMS not sent.")
+        return False
+    
+    try:
+        formatted_phone = format_phone_number(phone)
+        if not formatted_phone:
+            print(f"Invalid phone number: {phone}")
+            return False
+        
+        # Use Twilio phone number from environment
+        twilio_phone = os.getenv("TWILIO_PHONE_NUMBER")
+        if not twilio_phone:
+            print("TWILIO_PHONE_NUMBER not configured in .env")
+            return False
+        
+        client.messages.create(
+            body=message,
+            from_=twilio_phone,
+            to=formatted_phone
+        )
+        print(f"SMS sent successfully to {formatted_phone}")
+        return True
+    except Exception as e:
+        print(f"SMS sending failed: {e}")
+        return False
+
+
+def send_whatsapp(phone, message):
+    """
+    Send WhatsApp message to the given phone number.
+    
+    Args:
+        phone: Phone number (will be converted to +91 format)
+        message: Message body to send
+    
+    Returns:
+        bool: True if successful, False otherwise
+    """
+    if not client:
+        print("Twilio client not configured. WhatsApp not sent.")
+        return False
+    
+    try:
+        formatted_phone = format_phone_number(phone)
+        if not formatted_phone:
+            print(f"Invalid phone number: {phone}")
+            return False
+        
+        whatsapp_number = f"whatsapp:{formatted_phone}"
+        
+        client.messages.create(
+            body=message,
+            from_=TWILIO_WHATSAPP_SANDBOX_NUMBER,
+            to=whatsapp_number
+        )
+        print(f"WhatsApp sent successfully to {formatted_phone}")
+        return True
+    except Exception as e:
+        print(f"WhatsApp sending failed: {e}")
+        return False
+
+
+def get_user_phone(user_id):
+    """
+    Get user's phone number from login data.
+    
+    Args:
+        user_id: User ID to look up
+    
+    Returns:
+        str: Phone number or None if not found
+    """
+    try:
+        login_data = load_json_file(LOGIN_FILE)
+        for user in login_data.get('users', []):
+            if str(user.get('id')) == str(user_id):
+                return user.get('phone')
+    except Exception as e:
+        print(f"Error getting user phone: {e}")
+    return None
+
+
+def get_user_name(user_id):
+    """
+    Get user's name from login data.
+    
+    Args:
+        user_id: User ID to look up
+    
+    Returns:
+        str: Username or None if not found
+    """
+    try:
+        login_data = load_json_file(LOGIN_FILE)
+        for user in login_data.get('users', []):
+            if str(user.get('id')) == str(user_id):
+                return user.get('username')
+    except Exception as e:
+        print(f"Error getting user name: {e}")
+    return None
+
+
+def generate_order_message(order, user_name, store_name="Siddha Medicine Store"):
+    """
+    Generate a formatted order confirmation message.
+    
+    Args:
+        order: Order dictionary containing order details
+        user_name: Name of the user who placed the order
+        store_name: Name of the store (default: Siddha Medicine Store)
+    
+    Returns:
+        str: Formatted message
+    """
+    order_number = order.get('orderNumber', order.get('order_id', 'N/A'))
+    order_date = order.get('orderDate', 'N/A')
+    delivery_date = order.get('deliveryDate', 'N/A')
+    status = order.get('status', 'Pending')
+    total_price = order.get('totalAmount', 0)
+    
+    # Get medicines from order - support both old and new format
+    medicines = order.get('medicines', order.get('items', []))
+    medicines_text = []
+    
+    # Use the total_price from order - don't recalculate
+    for med in medicines:
+        name = med.get('name', med.get('product_name', 'Unknown'))
+        qty = med.get('quantity', 0)
+        price = med.get('price', 0.0)
+        subtotal = med.get('subtotal', price * qty)
+        medicines_text.append(f"• {name} x{qty} = ₹{subtotal:.2f}")
+    
+    medicines_str = "\n".join(medicines_text) if medicines_text else "No items"
+    
+    message = f"""📦 ORDER CONFIRMATION
+
+👤 Customer Name: {user_name}
+🆔 Order ID: {order_number}
+📅 Order Date: {order_date}
+
+🛒 Products:
+{medicines_str}
+
+💰 Total: ₹{total_price:.2f}
+
+🏪 {store_name}
+
+Thank you for your order!"""
+    
+    return message
+
+
+def send_order_notifications(user_id, order, user_name=None, user_phone=None, user_email=None):
+    """
+    Send SMS, WhatsApp, and Email notifications for an order.
+    This function is called after successful order placement.
+    
+    Args:
+        user_id: User ID who placed the order
+        order: Order dictionary containing order details
+        user_name: Name of the user (optional, will fetch from session/file if not provided)
+        user_phone: Phone number (optional, will fetch from session/file if not provided)
+        user_email: Email address (optional, will fetch from session/file if not provided)
+    
+    Returns:
+        dict: Result with success status for each notification type
+    """
+    result = {
+        'sms_sent': False,
+        'whatsapp_sent': False,
+        'email_sent': False,
+        'errors': []
+    }
+    
+    # Get user's phone from session or parameter or login data
+    if not user_phone:
+        user_phone = session.get('phone') if session else None
+    if not user_phone:
+        user_phone = get_user_phone(user_id)
+    
+    # Get user's email from session or parameter or login data
+    if not user_email:
+        user_email = session.get('email') if session else None
+    if not user_email:
+        user_email = get_user_email(user_id)
+    
+    if not user_phone:
+        result['errors'].append("User phone number not found")
+        print("Order notification failed: User phone not found")
+    
+    if not user_email:
+        result['errors'].append("User email not found")
+        print("Order notification failed: User email not found")
+    
+    # Get user's name
+    if not user_name:
+        user_name = session.get('username') if session else None
+    if not user_name:
+        user_name = get_user_name(user_id)
+    if not user_name:
+        user_name = order.get('patientName', 'Customer')
+    
+    # Generate formatted message
+    store_name = os.getenv("STORE_NAME", "Siddha Medicine Store")
+    message = generate_order_message(order, user_name, store_name)
+    
+    # Send SMS
+    if user_phone:
+        try:
+            result['sms_sent'] = send_sms(user_phone, message)
+        except Exception as e:
+            result['errors'].append(f"SMS error: {str(e)}")
+            print(f"SMS notification error: {e}")
+    
+    # Send WhatsApp
+    if user_phone:
+        try:
+            result['whatsapp_sent'] = send_whatsapp(user_phone, message)
+        except Exception as e:
+            result['errors'].append(f"WhatsApp error: {str(e)}")
+            print(f"WhatsApp notification error: {e}")
+    
+    # Send Email
+    if user_email:
+        try:
+            email_html = generate_order_email_html(order, user_name, store_name)
+            subject = f"Order Confirmation - {order.get('orderNumber', 'N/A')}"
+            result['email_sent'] = send_email(user_email, subject, email_html)
+        except Exception as e:
+            result['errors'].append(f"Email error: {str(e)}")
+            print(f"Email notification error: {e}")
+    
+    return result
+
+
+def get_user_email(user_id):
+    """
+    Get user's email from login data.
+    
+    Args:
+        user_id: User ID to look up
+    
+    Returns:
+        str: Email or None if not found
+    """
+    try:
+        login_data = load_json_file(LOGIN_FILE)
+        for user in login_data.get('users', []):
+            if str(user.get('id')) == str(user_id):
+                return user.get('email')
+    except Exception as e:
+        print(f"Error getting user email: {e}")
+    return None
+
 
 # =====================================================================
 # --- HELPER FUNCTIONS FOR JSON FILE OPERATIONS ---
@@ -158,6 +907,15 @@ def api_login():
         if not all([username, email, phone, age]):
             return jsonify({"success": False, "message": "Missing required fields"}), 400
         
+        # Convert phone to +91 format
+        phone = format_phone_number(phone) or phone
+        
+        # Store in session
+        session['user_id'] = user_id if 'user_id' in locals() else None
+        session['phone'] = phone
+        session['email'] = email
+        session['username'] = username
+        
         # Load existing login data
         login_data = load_json_file(LOGIN_FILE)
         if 'users' not in login_data:
@@ -178,6 +936,7 @@ def api_login():
             existing_user['loginTime'] = datetime.utcnow().isoformat() + 'Z'
             existing_user['timestamp'] = int(datetime.utcnow().timestamp() * 1000)
             user_id = existing_user['id']
+            session['user_id'] = user_id
             is_new = False
         else:
             # Create new user
@@ -193,6 +952,7 @@ def api_login():
             }
             login_data['users'].append(new_user)
             login_data['nextId'] = user_id + 1
+            session['user_id'] = user_id
             is_new = True
         
         # Save to file
@@ -434,22 +1194,19 @@ def api_medicine_orders():
             user_data['nextOrderNumber'] = order_num + 1
             
             if save_json_file(ORDERS_FILE, orders_data):
-                # Send WhatsApp confirmation if Twilio is configured
-                if client and data.get('phoneNumber'):
-                    try:
-                        phone = data.get('phoneNumber')
-                        if not phone.startswith('whatsapp:'):
-                            phone = f"whatsapp:{phone}"
-                        
-                        message = f"✅ Your order placed successfully!\nOrder Number: {order_number}\nStatus: Pending\nDelivery Date: {new_order['deliveryDate']}"
-                        
-                        client.messages.create(
-                            body=message,
-                            from_=TWILIO_WHATSAPP_SANDBOX_NUMBER,
-                            to=phone
-                        )
-                    except Exception as e:
-                        print(f"WhatsApp notification failed: {e}")
+                # Send SMS and WhatsApp notifications after successful order
+                notification_result = send_order_notifications(user_id, new_order)
+                
+                # Log notification status (but don't fail the order if notifications fail)
+                if notification_result['sms_sent']:
+                    print(f"Order {order_number}: SMS notification sent")
+                else:
+                    print(f"Order {order_number}: SMS notification failed - {notification_result.get('errors', [])}")
+                
+                if notification_result['whatsapp_sent']:
+                    print(f"Order {order_number}: WhatsApp notification sent")
+                else:
+                    print(f"Order {order_number}: WhatsApp notification failed - {notification_result.get('errors', [])}")
                 
                 return jsonify({"success": True, "order": new_order, "userId": user_id})
             else:
@@ -457,6 +1214,164 @@ def api_medicine_orders():
                 
     except Exception as e:
         print(f"Error in medicine orders API: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+# =====================================================================
+# --- CART-BASED ORDER API ---
+# =====================================================================
+
+@app.route('/api/orders/place', methods=['POST'])
+def api_place_order():
+    """Place order using cart items"""
+    try:
+        # Check if user is logged in
+        if 'user_id' not in session:
+            return jsonify({"success": False, "message": "Please login first"}), 401
+        
+        # Get cart items
+        cart = get_cart()
+        
+        if not cart:
+            return jsonify({"success": False, "message": "Cart is empty"}), 400
+        
+        # Get user data from session
+        user_id = session.get('user_id')
+        user_name = session.get('username', '')
+        user_email = session.get('email', '')
+        user_phone = session.get('phone', '')
+        
+        # Get form/order data
+        data = request.get_json()
+        delivery_address = data.get('delivery_address', '')
+        payment_method = data.get('payment_method', 'Cash on Delivery')
+        notes = data.get('notes', '')
+        
+        # Calculate total from cart (server-side validation)
+        total_amount = sum(item.get('subtotal', 0) for item in cart)
+        
+        if total_amount <= 0:
+            return jsonify({"success": False, "message": "Invalid order total"}), 400
+        
+        # Generate unique order ID
+        order_id = f"ORD-{datetime.now().strftime('%Y%m%d')}-{str(uuid4())[:8].upper()}"
+        
+        order_date = datetime.now().strftime('%Y-%m-%d')
+        delivery_date = (datetime.now() + timedelta(days=2)).strftime('%Y-%m-%d')
+        
+        # Save order to database
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Insert order
+        cursor.execute('''
+            INSERT INTO orders (order_id, user_id, user_name, user_email, user_phone, 
+                             total_amount, status, delivery_address, payment_method, 
+                             order_date, delivery_date, notes)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        ''', (order_id, user_id, user_name, user_email, user_phone, total_amount, 
+              'Pending', delivery_address, payment_method, order_date, delivery_date, notes))
+        
+        # Insert order items
+        for item in cart:
+            cursor.execute('''
+                INSERT INTO order_items (order_id, product_id, product_name, price, 
+                                        quantity, subtotal, category)
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+            ''', (order_id, item.get('product_id'), item.get('product_name'),
+                  item.get('price'), item.get('quantity'), item.get('subtotal'),
+                  item.get('category', 'main')))
+        
+        conn.commit()
+        conn.close()
+        
+        # Create order object for notifications
+        order_data = {
+            'orderNumber': order_id,
+            'orderDate': order_date,
+            'deliveryDate': delivery_date,
+            'status': 'Pending',
+            'totalAmount': total_amount,
+            'medicines': [
+                {
+                    'name': item.get('product_name'),
+                    'quantity': item.get('quantity'),
+                    'price': item.get('price'),
+                    'subtotal': item.get('subtotal')
+                }
+                for item in cart
+            ]
+        }
+        
+        # Send notifications
+        notification_result = send_order_notifications(user_id, order_data, user_name, user_phone, user_email)
+        
+        # Clear cart after successful order
+        save_cart([])
+        
+        return jsonify({
+            "success": True,
+            "message": "Order placed successfully",
+            "order_id": order_id,
+            "order": order_data,
+            "notifications": notification_result
+        })
+        
+    except Exception as e:
+        print(f"Error placing order: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+@app.route('/api/orders', methods=['GET'])
+def api_get_orders():
+    """Get user's orders"""
+    try:
+        if 'user_id' not in session:
+            return jsonify({"success": False, "message": "Please login first"}), 401
+        
+        user_id = session.get('user_id')
+        
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        
+        # Get orders
+        cursor.execute('''
+            SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC
+        ''', (user_id,))
+        orders = cursor.fetchall()
+        
+        # Get order items for each order
+        result = []
+        for order in orders:
+            cursor.execute('''
+                SELECT * FROM order_items WHERE order_id = ?
+            ''', (order['order_id'],))
+            items = cursor.fetchall()
+            
+            order_dict = {
+                'order_id': order['order_id'],
+                'user_name': order['user_name'],
+                'user_email': order['user_email'],
+                'user_phone': order['user_phone'],
+                'total_amount': order['total_amount'],
+                'status': order['status'],
+                'delivery_address': order['delivery_address'],
+                'payment_method': order['payment_method'],
+                'order_date': order['order_date'],
+                'delivery_date': order['delivery_date'],
+                'notes': order['notes'],
+                'created_at': order['created_at'],
+                'items': [dict(item) for item in items]
+            }
+            result.append(order_dict)
+        
+        conn.close()
+        
+        return jsonify({
+            "success": True,
+            "orders": result
+        })
+        
+    except Exception as e:
+        print(f"Error getting orders: {e}")
         return jsonify({"success": False, "message": str(e)}), 500
 
 # =====================================================================
@@ -657,3 +1572,4 @@ if __name__ == "__main__":
     print("Starting Flask server...")
     print("Your website is available at: http://127.0.0.1:8000")
     app.run(host='127.0.0.1', port=8000, debug=True)
+

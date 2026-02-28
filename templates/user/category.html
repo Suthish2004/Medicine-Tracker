@@ -977,7 +977,7 @@
   <a href="/" class="active"><i class="fa-solid fa-user"></i><span>My Profile</span></a>
   <a href="/medicine"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
   <a href="/kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
-  <a href="/order"><i class="fa-solid fa-cart-shopping"></i><span>Orders</span></a>
+  <a href="/cart"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></a>
   <a href="/kit"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
 </div>
 
@@ -996,6 +996,69 @@
   let cart = [];
   let wishlist = [];
   
+  // Medicine prices - these will be used for adding to cart
+  const medicinePrices = {
+    'Paracetamol 500mg': 30,
+    'Ibuprofen 400mg': 45,
+    'Aspirin 325mg': 25,
+    'Amoxicillin 500mg': 80,
+    'Azithromycin 250mg': 120,
+    'Cetirizine 10mg': 35,
+    'Loratadine 10mg': 40,
+    'Dolo-650': 50,
+    'Metformin 500mg': 65,
+    'Atorvastatin 20mg': 95,
+    'Omeprazole 20mg': 55,
+    'Pantoprazole 40mg': 75,
+    'Ranitidine 150mg': 45,
+    'Losartan 50mg': 85,
+    'Amlodipine 5mg': 60,
+    'Metoprolol 50mg': 90,
+    'Insulin Injection': 250,
+    'Hydrochlorothiazide 25mg': 35,
+    'Furosemide 40mg': 40,
+    'Clopidogrel 75mg': 150,
+    'Warfarin 5mg': 110,
+    'Heparin Injection': 180,
+    'Prednisolone 10mg': 55,
+    'Levothyroxine 50mcg': 70,
+    'Montelukast 10mg': 130,
+    'Fexofenadine 180mg': 85,
+    'Domperidone 10mg': 45,
+    'Ondansetron 4mg': 95,
+    'Metronidazole 400mg': 65,
+    ' Ciprofloxacin 500mg': 75,
+    'Doxycycline 100mg': 90,
+    'Cefixime 200mg': 180,
+    'Paracetamol 650mg': 40,
+    'Norfloxacin 400mg': 65,
+    'Loperamide 2mg': 35,
+    'ORS Packet': 20,
+    'Zinc Tablet': 25,
+    'Vitamin C 500mg': 45,
+    'Vitamin D3 1000IU': 55,
+    'Calcium Carbonate 500mg': 50,
+    'Iron Tablet': 40,
+    'Folic Acid 5mg': 30,
+    'Multivitamin': 75,
+    'Calcium + Vitamin D': 90,
+    'Fish Oil': 120,
+    'Ashwagandha': 95,
+    'Turmeric Capsule': 85,
+    'Giloy Tablet': 70,
+    'Tulsi Capsule': 80,
+    'Aloe Vera Juice': 150,
+    'Green Tea': 60
+  };
+  
+  // Add data attributes to medicine cards
+  document.querySelectorAll('.category').forEach(card => {
+    const name = card.querySelector('h3').textContent.trim();
+    const price = medicinePrices[name] || 50; // Default price if not found
+    card.dataset.price = price;
+    card.dataset.productId = name.replace(/\s+/g, '-').toLowerCase();
+  });
+  
   // Prevent adding allergic medicines to cart
   document.addEventListener('click', function(e) {
     if (e.target.classList.contains('cart-btn') || e.target.classList.contains('shop-btn')) {
@@ -1013,21 +1076,47 @@
   });
 
   document.querySelectorAll(".cart-btn").forEach(button => {
-    button.addEventListener("click", (e) => {
-      let medicine = e.target.closest(".category").querySelector("h3").innerText;
+    button.addEventListener("click", async (e) => {
+      const medicineCard = e.target.closest(".category");
+      const medicineName = medicineCard.querySelector("h3").innerText;
+      const price = parseFloat(medicineCard.dataset.price) || 50;
+      const productId = medicineCard.dataset.productId || medicineName.replace(/\s+/g, '-').toLowerCase();
       
       // Check if user has milk/lactose allergy and medicine contains milk
       const hasMilkAllergy = userAllergies.some(allergy => 
         allergy.toLowerCase().includes('milk') || allergy.toLowerCase().includes('lactose')
       );
       
-      if (hasMilkAllergy && containsMilk(medicine)) {
+      if (hasMilkAllergy && containsMilk(medicineName)) {
         alert('⚠️ WARNING: This medicine contains milk/lactose which you are allergic to. Please consult your doctor before purchasing.');
         return;
       }
       
-      cart.push(medicine);
-      alert(medicine + " added to cart!");
+      // Add to cart via API
+      try {
+        const response = await fetch('/api/cart/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            product_id: productId,
+            product_name: medicineName,
+            price: price,
+            quantity: 1,
+            category: 'main'
+          })
+        });
+        
+        const result = await response.json();
+        if (result.success) {
+          // Show notification instead of redirecting
+          showNotification(medicineName + ' added to cart!', 'success');
+        } else {
+          showNotification('Error: ' + result.message, 'error');
+        }
+      } catch (error) {
+        console.error('Error adding to cart:', error);
+        showNotification('Error adding to cart. Please try again.', 'error');
+      }
     });
   });
 
