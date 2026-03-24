@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Patient Medicine Schedule</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-theme.css') }}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
     body {
       font-family: Arial, sans-serif;
@@ -14,6 +16,148 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
+      padding-bottom: 80px;
+      position: relative;
+    }
+
+    /* ===== PROFILE DROPDOWN (Facebook Style) ===== */
+    .profile-dropdown {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      max-width: 220px;
+      white-space: nowrap;
+    }
+
+    .profile-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: white;
+      color: #667eea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    #profileName {
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .dropdown-arrow {
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .profile-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 8px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      min-width: 200px;
+      overflow: hidden;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .profile-menu.show {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile-menu-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 15px;
+      color: white;
+      text-align: center;
+    }
+
+    .profile-menu-header .name {
+      font-weight: bold;
+      font-size: 16px;
+      display: block;
+    }
+
+    .profile-menu-header .email {
+      font-size: 12px;
+      opacity: 0.8;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .profile-menu-item {
+      display: block;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.2s;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .profile-menu-item:hover {
+      background: #f5f5f5;
+    }
+
+    .profile-menu-item.logout {
+      color: #dc3545;
+      border-top: 1px solid #eee;
+    }
+
+    .profile-menu-item.logout:hover {
+      background: #fff5f5;
+    }
+
+    .dropdown-arrow {
+      font-size: 10px;
+      transition: transform 0.3s;
+    }
+
+    .profile-dropdown.open .dropdown-arrow {
+      transform: rotate(180deg);
     }
     .form-box {
       background: #fff;
@@ -54,9 +198,62 @@
     button:hover {
       background: #1565c0;
     }
+    
+    /* 📱 Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      border-top: 2px solid #ccc;
+      z-index: 100;
+      box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .bottom-nav a {
+      text-decoration: none;
+      color: #666;
+      font-size: 13px;
+      text-align: center;
+      flex: 1;
+      transition: color 0.3s;
+    }
+
+    .bottom-nav a.active {
+      color: #007BFF;
+      font-weight: bold;
+    }
+
+    .bottom-nav i {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 4px;
+    }
   </style>
 </head>
 <body>
+
+  <!-- Profile Dropdown -->
+  <div class="profile-dropdown" id="profileDropdown">
+    <button type="button" class="profile-btn" onclick="toggleProfileMenu(event)">
+      <div class="profile-avatar" id="profileAvatar">👤</div>
+      <span id="profileName">User</span>
+      <span class="dropdown-arrow">▼</span>
+    </button>
+    <div class="profile-menu" id="profileMenu">
+      <div class="profile-menu-header">
+        <span class="name" id="menuUserName">User</span>
+        <span class="email" id="menuUserEmail">user@email.com</span>
+      </div>
+      <a href="/profile" class="profile-menu-item">👤 My Profile</a>
+      <a href="/cart" class="profile-menu-item">🛒 My Cart</a>
+      <button type="button" class="profile-menu-item logout" onclick="logout(event)">🚪 Logout</button>
+    </div>
+  </div>
 
   <div class="form-box">
     <h2>Medicine Schedule</h2>
@@ -79,13 +276,79 @@
       <option>Yearly</option>
     </select>
 
-    <label for="days">Duration (in days)</label>
-    <input type="number" id="days" placeholder="Example: 30">
+    <label for="days">Duration</label>
+    <input type="number (in days)" id="days" placeholder="Example: 30">
 
     <button onclick="submitForm()">Save Schedule</button>
   </div>
 
   <script>
+    // ===== PROFILE DROPDOWN FUNCTIONS =====
+    function toggleProfileMenu(event) {
+      if (event) event.preventDefault();
+      event.stopPropagation();
+      const dropdown = document.getElementById('profileDropdown');
+      const menu = document.getElementById('profileMenu');
+      dropdown.classList.toggle('open');
+      menu.classList.toggle('show');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      const dropdown = document.getElementById('profileDropdown');
+      const menu = document.getElementById('profileMenu');
+      if (dropdown && !dropdown.contains(event.target)) {
+        dropdown.classList.remove('open');
+        menu.classList.remove('show');
+      }
+    });
+
+    // Load user data for profile dropdown
+    async function loadProfileData() {
+      try {
+        const response = await fetch('/api/user/login-status');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.logged_in) {
+            const username = data.username || 'User';
+            const email = data.email || '';
+            const initial = username.charAt(0).toUpperCase();
+            
+            // Update profile button
+            document.getElementById('profileName').textContent = username;
+            document.getElementById('profileAvatar').textContent = initial;
+            
+            // Update dropdown menu
+            document.getElementById('menuUserName').textContent = username;
+            document.getElementById('menuUserEmail').textContent = email || 'No email';
+            
+            // Show dropdown
+            document.getElementById('profileDropdown').style.display = 'block';
+          } else {
+            document.getElementById('profileDropdown').style.display = 'none';
+          }
+        } else {
+          document.getElementById('profileDropdown').style.display = 'none';
+        }
+      } catch (error) {
+        console.error('Error loading profile data:', error);
+        document.getElementById('profileDropdown').style.display = 'none';
+      }
+    }
+
+    // Logout function
+    function logout(event) {
+      if (event) event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        window.location.href = '/logout';
+      }
+    }
+
+    // Load profile data on page load
+    window.onload = function() {
+      loadProfileData();
+    };
+
     // Get current user ID from localStorage or URL
     function getCurrentUserId() {
       // Try to get from localStorage first
@@ -266,47 +529,13 @@
     };
   </script>
 
-<!-- Bottom Navigation -->
-<style>
-  .bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background-color: #ffffff;
-    display: flex;
-    justify-content: space-around;
-    padding: 10px 0;
-    border-top: 2px solid #ccc;
-    z-index: 100;
-    box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.15);
-  }
-  .bottom-nav a {
-    text-decoration: none;
-    color: #666;
-    font-size: 13px;
-    text-align: center;
-    flex: 1;
-    transition: color 0.3s;
-  }
-  .bottom-nav a.active {
-    color: #007BFF;
-    font-weight: bold;
-  }
-  .bottom-nav i {
-    font-size: 22px;
-    display: block;
-    margin-bottom: 4px;
-  }
-</style>
-
-<!-- 📌 Bottom Navigation -->
+<!-- 📱 Bottom Navigation -->
 <div class="bottom-nav">
-  <a href="/category"><i class="fa-solid fa-store"></i><span>Shop</span></a>
+  <a href="/category"><i class="fa-solid fa-home"></i><span>Home</span></a>
   <a href="/medicine"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
-  <a href="/kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
+  <a href="/my-kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>My Kits</span></a>
   <a href="/cart"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></a>
-  <a href="/kit" class="active"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
+  <a href="/schedule" class="active"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
 </div>
 
 </body>

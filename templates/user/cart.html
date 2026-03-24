@@ -6,6 +6,7 @@
     <title>Shopping Cart - Medicine Store</title>
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/modern-theme.css">
     <style>
         * {
             margin: 0;
@@ -15,28 +16,36 @@
 
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
             min-height: 100vh;
-            padding-bottom: 80px;
+            padding-bottom: 140px;
         }
 
         .header {
-            background-color: #004a99;
-            color: white;
+            background-color: #0b3a7a;
+            color: #f5f8ff;
             padding: 20px;
             text-align: center;
             box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            position: relative;
         }
 
         .header h1 {
             font-size: 24px;
             margin-bottom: 5px;
+            color: #f8fbff;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .header p {
+            color: #dbe8ff;
+            letter-spacing: 0.5px;
         }
 
         .cart-container {
             max-width: 800px;
             margin: 20px auto;
-            padding: 0 15px;
+            padding: 0 15px 150px;
         }
 
         .cart-item {
@@ -75,7 +84,7 @@
         }
 
         .cart-item-price {
-            color: #28a745;
+            color: #1f8a3a;
             font-weight: 600;
             font-size: 14px;
         }
@@ -125,7 +134,7 @@
         .cart-item-subtotal {
             font-size: 16px;
             font-weight: 700;
-            color: #333;
+            color: #1d2130;
             min-width: 80px;
             text-align: right;
         }
@@ -166,7 +175,7 @@
         .grand-total {
             font-size: 20px;
             font-weight: 700;
-            color: #28a745;
+            color: #0f9d58;
         }
 
         .checkout-btn {
@@ -414,6 +423,176 @@
         .place-order-btn:hover {
             background: #218838;
         }
+
+        /* ===== PROFILE DROPDOWN (Facebook Style) ===== */
+        .profile-dropdown {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            z-index: 1000;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+            max-width: 220px;
+            white-space: nowrap;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+
+        .profile-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        #profileName {
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+        }
+
+        .dropdown-arrow {
+            flex-shrink: 0;
+            font-size: 12px;
+        }
+
+        .profile-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            margin-top: 8px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+            min-width: 200px;
+            overflow: hidden;
+            animation: fadeIn 0.2s ease;
+        }
+
+        .profile-menu.show {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-menu-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 15px;
+            color: white;
+            text-align: center;
+        }
+
+        .profile-menu-header .name {
+            font-weight: bold;
+            font-size: 16px;
+            display: block;
+        }
+
+        .profile-menu-header .email {
+            font-size: 12px;
+            opacity: 0.8;
+            display: block;
+            margin-top: 4px;
+        }
+
+        .profile-menu-item {
+            display: block;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: background 0.2s;
+            cursor: pointer;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .profile-menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .profile-menu-item.logout {
+            color: #dc3545;
+            border-top: 1px solid #eee;
+        }
+
+        .profile-menu-item.logout:hover {
+            background: #fff5f5;
+        }
+
+        .dropdown-arrow {
+            font-size: 10px;
+            transition: transform 0.3s;
+        }
+
+        .profile-dropdown.open .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+
+        /* Responsive adjustments so content stays above nav */
+        @media (max-width: 640px) {
+            .cart-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .cart-item-image {
+                width: 60px;
+                height: 60px;
+                font-size: 22px;
+            }
+
+            .quantity-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+
+            .cart-item-subtotal {
+                width: 100%;
+                text-align: left;
+                margin-top: 8px;
+            }
+
+            .checkout-btn {
+                font-size: 16px;
+            }
+
+            .bottom-nav {
+                padding-bottom: 15px;
+            }
+        }
     </style>
 </head>
 <body>
@@ -421,6 +600,23 @@
     <div class="header">
         <h1><i class="fas fa-shopping-cart"></i> Shopping Cart</h1>
         <p>Review your items before checkout</p>
+        <!-- Profile Dropdown -->
+        <div class="profile-dropdown" id="profileDropdown">
+            <button type="button" class="profile-btn" onclick="toggleProfileMenu(event)">
+                <div class="profile-avatar" id="profileAvatar">👤</div>
+                <span id="profileName">User</span>
+                <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="profile-menu" id="profileMenu">
+                <div class="profile-menu-header">
+                    <span class="name" id="menuUserName">User</span>
+                    <span class="email" id="menuUserEmail">user@email.com</span>
+                </div>
+                <a href="/profile" class="profile-menu-item">👤 My Profile</a>
+                <a href="/cart" class="profile-menu-item">🛒 My Cart</a>
+                <button type="button" class="profile-menu-item logout" onclick="logout(event)">🚪 Logout</button>
+            </div>
+        </div>
     </div>
 
     <!-- Cart Container -->
@@ -477,15 +673,76 @@
 
     <!-- Bottom Navigation -->
     <div class="bottom-nav">
-        <a href="/category"><i class="fa-solid fa-store"></i><span>Shop</span></a>
+        <a href="/category"><i class="fa-solid fa-house"></i><span>Home</span></a>
         <a href="/siddha"><i class="fa-solid fa-leaf"></i><span>Siddha</span></a>
         <a href="/cart" class="active"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></a>
-        <a href="/"><i class="fa-solid fa-user"></i><span>Profile</span></a>
     </div>
 
     <script>
+        // ===== PROFILE DROPDOWN FUNCTIONS =====
+        function toggleProfileMenu(event) {
+            if (event) event.preventDefault();
+            event.stopPropagation();
+            const dropdown = document.getElementById('profileDropdown');
+            const menu = document.getElementById('profileMenu');
+            dropdown.classList.toggle('open');
+            menu.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('profileDropdown');
+            const menu = document.getElementById('profileMenu');
+            if (dropdown && !dropdown.contains(event.target)) {
+                dropdown.classList.remove('open');
+                menu.classList.remove('show');
+            }
+        });
+
+        // Load user data for profile dropdown
+        async function loadProfileData() {
+            try {
+                const response = await fetch('/api/user/login-status');
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.logged_in) {
+                        const username = data.username || 'User';
+                        const email = data.email || '';
+                        const initial = username.charAt(0).toUpperCase();
+                        
+                        // Update profile button
+                        document.getElementById('profileName').textContent = username;
+                        document.getElementById('profileAvatar').textContent = initial;
+                        
+                        // Update dropdown menu
+                        document.getElementById('menuUserName').textContent = username;
+                        document.getElementById('menuUserEmail').textContent = email || 'No email';
+                        
+                        // Show dropdown
+                        document.getElementById('profileDropdown').style.display = 'block';
+                    } else {
+                        document.getElementById('profileDropdown').style.display = 'none';
+                    }
+                } else {
+                    document.getElementById('profileDropdown').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading profile data:', error);
+                document.getElementById('profileDropdown').style.display = 'none';
+            }
+        }
+
+        // Logout function
+        function logout(event) {
+            if (event) event.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '/logout';
+            }
+        }
+
         // Load cart on page load
         $(document).ready(function() {
+            loadProfileData();
             loadCart();
         });
 
@@ -631,7 +888,7 @@
                         // User is not logged in, redirect to login
                         showToast('Please login to checkout', 'error');
                         setTimeout(() => {
-                            window.location.href = '/login';
+                            window.location.href = '/login-v2';
                         }, 1500);
                     }
                 })

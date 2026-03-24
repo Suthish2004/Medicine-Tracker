@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile - Medicine Kit</title>
+    <link rel="stylesheet" href="/static/css/modern-theme.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .header-title {
+            flex: 1;
+            text-align: center;
+            min-width: 300px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .header-btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            white-space: nowrap;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-btn-back {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: 2px solid white;
+        }
+
+        .header-btn-back:hover {
+            background: white;
+            color: #667eea;
+            transform: translateY(-2px);
+        }
+
+        .header-btn-logout {
+            background: #dc3545;
+            color: white;
+        }
+
+        .header-btn-logout:hover {
+            background: #c82333;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(220, 53, 69, 0.4);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            overflow-x: auto;
+        }
+
+        .tab-button {
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+
+        .tab-button.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+
+        .tab-button:hover {
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 30px;
+            margin-bottom: 30px;
+            padding-bottom: 30px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .avatar-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar-image {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 60px;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .avatar-image.img {
+            background: white;
+        }
+
+        .upload-btn {
+            padding: 8px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #764ba2;
+        }
+
+        #avatarInput {
+            display: none;
+        }
+
+        .profile-quick-info {
+            flex: 1;
+        }
+
+        .quick-info-item {
+            margin-bottom: 15px;
+        }
+
+        .quick-info-label {
+            font-size: 12px;
+            color: #999;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .quick-info-value {
+            font-size: 16px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .form-row.full {
+            grid-template-columns: 1fr;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="password"],
+        input[type="number"],
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+            transition: border-color 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="password"]:focus,
+        input[type="number"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c82333;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .message {
+            padding: 12px 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 10px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .password-toggle {
+            position: relative;
+        }
+
+        .toggle-icon {
+            position: absolute;
+            right: 12px;
+            top: 35px;
+            cursor: pointer;
+            color: #999;
+            font-size: 18px;
+        }
+
+        .security-warning {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            color: #856404;
+            padding: 12px 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .device-session {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        .device-header {
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .device-info {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 4px;
+        }
+
+        .danger-zone {
+            border: 2px solid #dc3545;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 30px;
+        }
+
+        .danger-zone-title {
+            color: #dc3545;
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+            }
+
+            .header-title {
+                width: 100%;
+                min-width: auto;
+            }
+
+            .header-actions {
+                width: 100%;
+                gap: 8px;
+            }
+
+            .header-btn {
+                flex: 1;
+                justify-content: center;
+            }
+
+            .profile-header {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+
+            .tabs {
+                justify-content: flex-start;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-content">
+                <div class="header-title">
+                    <h1>👤 My Profile</h1>
+                    <p>Manage your account and personal information</p>
+                </div>
+                <div class="header-actions">
+                    <button class="header-btn header-btn-back" onclick="goBackHome()" type="button">
+                        ← Back Home
+                    </button>
+                    <button class="header-btn header-btn-logout" onclick="handleLogout()" type="button">
+                        🚪 Logout
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('profile')">👤 Profile</button>
+            <button class="tab-button" onclick="switchTab('medical')">🏥 Medical Info</button>
+            <button class="tab-button" onclick="switchTab('security')">🔐 Security</button>
+            <button class="tab-button" onclick="switchTab('account')">⚙️ Account</button>
+        </div>
+
+        <!-- Profile Tab -->
+        <div id="profile" class="tab-content active">
+            <div id="profileMessage" class="message"></div>
+
+            <form id="profileForm" onsubmit="handleProfileUpdate(event)">
+                <div class="profile-header">
+                    <div class="avatar-section">
+                        <div class="avatar-image" id="avatarPreview">👤</div>
+                        <input type="file" id="avatarInput" accept="image/*" onchange="handleAvatarUpload(event)">
+                        <button type="button" class="upload-btn" onclick="document.getElementById('avatarInput').click()">
+                            Change Avatar
+                        </button>
+                    </div>
+                    <div class="profile-quick-info">
+                        <div class="quick-info-item">
+                            <div class="quick-info-label">Username</div>
+                            <div class="quick-info-value" id="usernameDisplay">-</div>
+                        </div>
+                        <div class="quick-info-item">
+                            <div class="quick-info-label">Email</div>
+                            <div class="quick-info-value" id="emailDisplay">-</div>
+                        </div>
+                        <div class="quick-info-item">
+                            <div class="quick-info-label">Phone</div>
+                            <div class="quick-info-value" id="phoneDisplay">-</div>
+                        </div>
+                        <div class="quick-info-item">
+                            <div class="quick-info-label">Member Since</div>
+                            <div class="quick-info-value" id="joinedDisplay">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section-title">Personal Information</div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="name">Full Name</label>
+                        <input type="text" id="name" name="name" placeholder="John Doe">
+                    </div>
+                    <div class="form-group">
+                        <label for="age">Age</label>
+                        <input type="number" id="age" name="age" placeholder="30" min="1" max="150">
+                    </div>
+                </div>
+
+                <div class="form-group full">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" placeholder="john@example.com" disabled>
+                    <small style="color: #999;">Email cannot be changed. Contact support to change.</small>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetProfileForm()">Cancel</button>
+                </div>
+
+                <div class="loading" id="profileLoading">
+                    <div class="spinner"></div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Medical Info Tab -->
+        <div id="medical" class="tab-content">
+            <div id="medicalMessage" class="message"></div>
+
+            <form id="medicalForm" onsubmit="handleMedicalUpdate(event)">
+                <div class="section-title">Medical Information</div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="blood_group">Blood Group</label>
+                        <select id="blood_group" name="blood_group">
+                            <option value="">Select Blood Group</option>
+                            <option value="O+">O+</option>
+                            <option value="O-">O-</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group full">
+                    <label for="disease">Existing Conditions/Diseases</label>
+                    <textarea id="disease" name="disease" placeholder="e.g., Diabetes, Hypertension, Asthma"></textarea>
+                </div>
+
+                <div class="form-group full">
+                    <label for="allergy">Known Allergies</label>
+                    <textarea id="allergy" name="allergy" placeholder="e.g., Penicillin, Shellfish, Peanuts"></textarea>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Save Medical Info</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetMedicalForm()">Cancel</button>
+                </div>
+
+                <div class="loading" id="medicalLoading">
+                    <div class="spinner"></div>
+                </div>
+            </form>
+        </div>
+
+        <!-- Security Tab -->
+        <div id="security" class="tab-content">
+            <div id="securityMessage" class="message"></div>
+
+            <div class="section-title">🔐 Change Password</div>
+
+            <form id="passwordForm" onsubmit="handlePasswordChange(event)">
+                <div class="form-group full password-toggle">
+                    <label for="oldPassword">Current Password</label>
+                    <input type="password" id="oldPassword" name="oldPassword" placeholder="Enter current password" required>
+                    <span class="toggle-icon" onclick="togglePasswordVisibility('oldPassword')">👁️</span>
+                </div>
+
+                <div class="form-group full password-toggle">
+                    <label for="newPassword">New Password</label>
+                    <input type="password" id="newPassword" name="newPassword" placeholder="Enter new password" required 
+                           oninput="checkPasswordStrength()">
+                    <span class="toggle-icon" onclick="togglePasswordVisibility('newPassword')">👁️</span>
+                </div>
+
+                <div class="form-group full password-toggle">
+                    <label for="confirmPassword">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" name="confirmPassword" placeholder="Confirm new password" required>
+                    <span class="toggle-icon" onclick="togglePasswordVisibility('confirmPassword')">👁️</span>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-primary">Change Password</button>
+                    <button type="button" class="btn btn-secondary" onclick="resetPasswordForm()">Cancel</button>
+                </div>
+
+                <div class="loading" id="passwordLoading">
+                    <div class="spinner"></div>
+                </div>
+            </form>
+
+            <div style="margin-top: 40px; padding-top: 40px; border-top: 2px solid #e0e0e0;">
+                <div class="section-title">Active Sessions</div>
+                <div class="device-session">
+                    <div class="device-header">💻 Current Device</div>
+                    <div class="device-info">Browser: <span id="browserInfo">Unknown</span></div>
+                    <div class="device-info">Location: <span id="locationInfo">Unknown</span></div>
+                    <div class="device-info">Last Active: <span id="lastActiveInfo">Just now</span></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Account Tab -->
+        <div id="account" class="tab-content">
+            <div id="accountMessage" class="message"></div>
+
+            <div class="section-title">Account Settings</div>
+
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 30px;">
+                <h3 style="margin-bottom: 15px;">Account Status</h3>
+                <div style="margin: 10px 0;">
+                    <strong>Account Created:</strong> <span id="createdDate">-</span>
+                </div>
+                <div style="margin: 10px 0;">
+                    <strong>Last Login:</strong> <span id="lastLoginDate">-</span>
+                </div>
+                <div style="margin: 10px 0;">
+                    <strong>Email Verified:</strong> <span id="emailVerified">-</span>
+                </div>
+            </div>
+
+            <div class="danger-zone">
+                <div class="danger-zone-title">⚠️ Danger Zone</div>
+                <p style="margin-bottom: 15px; color: #666;">
+                    Deleting your account is permanent and cannot be undone. All your data will be deleted.
+                </p>
+                <button type="button" class="btn btn-danger" onclick="handleDeleteAccount()">Delete Account</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api';
+        let currentUser = null;
+
+        // Load profile on page load
+        window.addEventListener('load', () => {
+            loadUserProfile();
+        });
+
+        async function loadUserProfile() {
+            try {
+                const response = await fetch(`${API_BASE}/profile/me`);
+                const data = await response.json();
+
+                if (data.success) {
+                    currentUser = data.user;
+                    populateProfile();
+                } else {
+                    showMessage('profileMessage', 'Failed to load profile', 'error');
+                }
+            } catch (error) {
+                console.error('Error loading profile:', error);
+            }
+        }
+
+        function populateProfile() {
+            if (!currentUser) return;
+
+            // Profile tab
+            document.getElementById('usernameDisplay').textContent = currentUser.username || '-';
+            document.getElementById('emailDisplay').textContent = currentUser.email || '-';
+            document.getElementById('phoneDisplay').textContent = currentUser.phone || '-';
+            if (currentUser.created_at) {
+                const date = new Date(currentUser.created_at);
+                document.getElementById('joinedDisplay').textContent = date.toLocaleDateString();
+            }
+
+            document.getElementById('name').value = currentUser.name || '';
+            document.getElementById('age').value = currentUser.age || '';
+            document.getElementById('email').value = currentUser.email || '';
+
+            if (currentUser.avatar_url) {
+                const avatarEl = document.getElementById('avatarPreview');
+                avatarEl.style.backgroundImage = `url('${currentUser.avatar_url}')`;
+                avatarEl.classList.add('img');
+                avatarEl.textContent = '';
+            }
+
+            // Medical tab
+            document.getElementById('blood_group').value = currentUser.blood_group || '';
+            document.getElementById('disease').value = currentUser.disease || '';
+            document.getElementById('allergy').value = currentUser.allergy || '';
+
+            // Account tab
+            if (currentUser.created_at) {
+                const date = new Date(currentUser.created_at);
+                document.getElementById('createdDate').textContent = date.toLocaleString();
+            }
+            if (currentUser.last_login) {
+                const date = new Date(currentUser.last_login);
+                document.getElementById('lastLoginDate').textContent = date.toLocaleString();
+            }
+            document.getElementById('emailVerified').textContent = currentUser.email_verified ? '✅ Yes' : '❌ No';
+        }
+
+        function switchTab(tabName) {
+            event.target.classList.add('active');
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                if (btn !== event.target) btn.classList.remove('active');
+            });
+
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        async function handleProfileUpdate(e) {
+            e.preventDefault();
+
+            const data = {
+                name: document.getElementById('name').value,
+                age: document.getElementById('age').value || null
+            };
+
+            try {
+                showLoading('profileLoading', true);
+                const response = await fetch(`${API_BASE}/profile/${currentUser.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    currentUser = result.user;
+                    populateProfile();
+                    showMessage('profileMessage', 'Profile updated successfully', 'success');
+                } else {
+                    showMessage('profileMessage', result.message || 'Update failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('profileMessage', 'An error occurred', 'error');
+            } finally {
+                showLoading('profileLoading', false);
+            }
+        }
+
+        async function handleMedicalUpdate(e) {
+            e.preventDefault();
+
+            const data = {
+                blood_group: document.getElementById('blood_group').value,
+                disease: document.getElementById('disease').value,
+                allergy: document.getElementById('allergy').value
+            };
+
+            try {
+                showLoading('medicalLoading', true);
+                const response = await fetch(`${API_BASE}/profile/${currentUser.id}`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    currentUser = result.user;
+                    populateProfile();
+                    showMessage('medicalMessage', 'Medical information updated successfully', 'success');
+                } else {
+                    showMessage('medicalMessage', result.message || 'Update failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('medicalMessage', 'An error occurred', 'error');
+            } finally {
+                showLoading('medicalLoading', false);
+            }
+        }
+
+        async function handlePasswordChange(e) {
+            e.preventDefault();
+
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                showMessage('securityMessage', 'Passwords do not match', 'error');
+                return;
+            }
+
+            const data = {
+                old_password: document.getElementById('oldPassword').value,
+                new_password: newPassword,
+                confirm_password: confirmPassword
+            };
+
+            try {
+                showLoading('passwordLoading', true);
+                const response = await fetch(`${API_BASE}/profile/${currentUser.id}/password`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showMessage('securityMessage', 'Password changed successfully', 'success');
+                    document.getElementById('passwordForm').reset();
+                } else {
+                    showMessage('securityMessage', result.message || 'Password change failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('securityMessage', 'An error occurred', 'error');
+            } finally {
+                showLoading('passwordLoading', false);
+            }
+        }
+
+        async function handleAvatarUpload(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append('file', file);
+
+            try {
+                const response = await fetch(`${API_BASE}/profile/${currentUser.id}/avatar`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    currentUser.avatar_url = result.avatar_url;
+                    const avatarEl = document.getElementById('avatarPreview');
+                    avatarEl.style.backgroundImage = `url('${result.avatar_url}')`;
+                    avatarEl.classList.add('img');
+                    avatarEl.textContent = '';
+                    showMessage('profileMessage', 'Avatar updated successfully', 'success');
+                } else {
+                    showMessage('profileMessage', result.message || 'Upload failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('profileMessage', 'Upload failed', 'error');
+            }
+        }
+
+        async function handleDeleteAccount() {
+            if (!confirm('Are you sure you want to delete your account? This cannot be undone!')) {
+                return;
+            }
+
+            const password = prompt('Enter your password to confirm account deletion:');
+            if (!password) return;
+
+            try {
+                const response = await fetch(`${API_BASE}/profile/${currentUser.id}`, {
+                    method: 'DELETE',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ password: password })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    showMessage('accountMessage', 'Account deleted. Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/login-v2';
+                    }, 2000);
+                } else {
+                    showMessage('accountMessage', result.message || 'Deletion failed', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showMessage('accountMessage', 'An error occurred', 'error');
+            }
+        }
+
+        function togglePasswordVisibility(fieldId) {
+            const field = document.getElementById(fieldId);
+            const icon = event.target;
+            if (field.type === 'password') {
+                field.type = 'text';
+                icon.textContent = '🙈';
+            } else {
+                field.type = 'password';
+                icon.textContent = '👁️';
+            }
+        }
+
+        function checkPasswordStrength() {
+            // Optional: Add password strength indicator here
+        }
+
+        function resetProfileForm() {
+            if (currentUser) {
+                document.getElementById('name').value = currentUser.name || '';
+                document.getElementById('age').value = currentUser.age || '';
+            }
+        }
+
+        function resetMedicalForm() {
+            if (currentUser) {
+                document.getElementById('blood_group').value = currentUser.blood_group || '';
+                document.getElementById('disease').value = currentUser.disease || '';
+                document.getElementById('allergy').value = currentUser.allergy || '';
+            }
+        }
+
+        function resetPasswordForm() {
+            document.getElementById('passwordForm').reset();
+        }
+
+        function showMessage(elementId, message, type) {
+            const el = document.getElementById(elementId);
+            el.textContent = message;
+            el.className = `message ${type}`;
+        }
+
+        function showLoading(elementId, show) {
+            document.getElementById(elementId).style.display = show ? 'block' : 'none';
+        }
+
+        function goBackHome() {
+            window.location.href = '/category';
+        }
+
+        function handleLogout() {
+            if (confirm('Are you sure you want to logout?')) {
+                fetch('/api/auth/logout', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    }
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        window.location.href = '/login-v2';
+                    } else {
+                        alert('Logout failed. Please try again.');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('An error occurred while logging out.');
+                });
+            }
+        }
+    </script>
+</body>
+</html>

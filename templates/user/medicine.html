@@ -4,6 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nearby Medicine Availability</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/static/css/modern-theme.css">
     <style>
         body {
             margin: 0;
@@ -13,6 +15,7 @@
             justify-content: center;
             align-items: center;
             height: 100vh;
+            padding-bottom: 80px;
         }
 
         .container {
@@ -108,7 +111,7 @@
                 if (result.available) {
                     // Medicine is available
                     alert(`✅ ${result.message}\n\n📍 City: ${result.city.name}, ${result.city.state}\n⏰ Delivery Time: ${result.delivery_time}\n🏥 Pharmacies: ${result.pharmacy_count}\n\nRedirecting to order page...`);
-                    window.location.href = "/kit?medicine=" + encodeURIComponent(medicine) + "&location=" + encodeURIComponent(location);
+                    window.location.href = "/my-kit?medicine=" + encodeURIComponent(medicine) + "&location=" + encodeURIComponent(location);
                 } else {
                     // Medicine is not available
                     let message = `❌ ${result.message}`;
@@ -229,13 +232,13 @@
   }
 </style>
 
-<!-- 📌 Bottom Navigation -->
+<!-- Bottom Navigation -->
 <div class="bottom-nav">
-  <a href="/category"><i class="fa-solid fa-store"></i><span>Shop</span></a>
+  <a href="/category"><i class="fa-solid fa-home"></i><span>Home</span></a>
   <a href="/medicine" class="active"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
-  <a href="/kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
+    <a href="/my-kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>My Kits</span></a>
   <a href="/cart"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></a>
-  <a href="/"><i class="fa-solid fa-user"></i><span>My Profile</span></a>
+  <a href="/schedule"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
 </div>
 
 </body>

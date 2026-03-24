@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Shop Medicines - Medicine Tracker</title>
+  <link rel="stylesheet" href="/static/css/modern-theme.css">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <style>
   .allergy-warning {
@@ -224,13 +225,305 @@
     display: block;
     margin-bottom: 4px;
   }
+
+  /* ===== PROFILE DROPDOWN (Facebook Style) ===== */
+  .profile-dropdown {
+    position: absolute;
+    top: 3px;
+    right: 20px;
+    z-index: 1000;
+  }
+
+  .profile-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    padding: 8px 16px;
+    border-radius: 25px;
+    color: white;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    transition: all 0.3s ease;
+    max-width: 220px;
+    white-space: nowrap;
+  }
+
+  .profile-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+  }
+
+  .profile-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: white;
+    color: #667eea;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: bold;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  #profileName {
+    max-width: 140px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    flex-shrink: 0;
+  }
+
+  .dropdown-arrow {
+    flex-shrink: 0;
+    font-size: 12px;
+  }
+
+  .profile-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 8px;
+    background: white;
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+    min-width: 200px;
+    overflow: hidden;
+    animation: fadeIn 0.2s ease;
+  }
+
+  .profile-menu.show {
+    display: block;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .profile-menu-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 15px;
+    color: white;
+    text-align: center;
+  }
+
+  .profile-menu-header .name {
+    font-weight: bold;
+    font-size: 16px;
+    display: block;
+  }
+
+  .profile-menu-header .email {
+    font-size: 12px;
+    opacity: 0.8;
+    display: block;
+    margin-top: 4px;
+  }
+
+  .profile-menu-item {
+    display: block;
+    padding: 12px 20px;
+    color: #333;
+    text-decoration: none;
+    transition: background 0.2s;
+    cursor: pointer;
+    border: none;
+    background: none;
+    width: 100%;
+    text-align: left;
+    font-size: 14px;
+  }
+
+  .profile-menu-item:hover {
+    background: #f5f5f5;
+  }
+
+  .profile-menu-item.logout {
+    color: #dc3545;
+    border-top: 1px solid #eee;
+  }
+
+  .profile-menu-item.logout:hover {
+    background: #fff5f5;
+  }
+
+  .dropdown-arrow {
+    font-size: 10px;
+    transition: transform 0.3s;
+  }
+
+  .profile-dropdown.open .dropdown-arrow {
+    transform: rotate(180deg);
+  }
+
+  /* Safety modal */
+  .safety-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.65);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1500;
+    padding: 20px;
+  }
+
+  .safety-modal-overlay.show {
+    display: flex;
+  }
+
+  .safety-modal {
+    background: #ffffff;
+    border-radius: 16px;
+    max-width: 520px;
+    width: 100%;
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.35);
+    padding: 24px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .safety-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .safety-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #666;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 999px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .status-badge.success {
+    background: #e6f4ea;
+    color: #1e7a2f;
+  }
+
+  .status-badge.warning {
+    background: #fff4e5;
+    color: #b45309;
+  }
+
+  .chip-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .chip {
+    background: #f1f5f9;
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: #0f172a;
+  }
+
+  .safety-section {
+    margin-bottom: 18px;
+  }
+
+  .safety-section h4 {
+    margin-bottom: 8px;
+    font-size: 14px;
+    color: #475569;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .safety-conflicts {
+    background: #fef3c7;
+    border: 1px solid #facc15;
+    border-radius: 10px;
+    padding: 14px;
+    color: #92400e;
+    margin-bottom: 18px;
+  }
+
+  .safety-conflicts ul {
+    margin: 10px 0 0 18px;
+  }
+
+  .safety-conflicts li {
+    margin-bottom: 6px;
+  }
+
+  .safety-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  .safety-modal-actions button {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 22px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .safety-cancel {
+    background: #e2e8f0;
+    color: #0f172a;
+  }
+
+  .safety-confirm {
+    background: linear-gradient(135deg, #34d399, #059669);
+    color: #ffffff;
+  }
+
+  .safety-confirm.warning {
+    background: linear-gradient(135deg, #f97316, #ea580c);
+  }
 </style>
 
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
 
-<header>Shop Medicines</header>
+<header>
+  Shop Medicines
+  <!-- Profile Dropdown -->
+  <div class="profile-dropdown" id="profileDropdown">
+    <button type="button" class="profile-btn" onclick="toggleProfileMenu(event)">
+      <div class="profile-avatar" id="profileAvatar">👤</div>
+      <span id="profileName">User</span>
+      <span class="dropdown-arrow">▼</span>
+    </button>
+    <div class="profile-menu" id="profileMenu">
+      <div class="profile-menu-header">
+        <span class="name" id="menuUserName">User</span>
+        <span class="email" id="menuUserEmail">user@email.com</span>
+      </div>
+      <a href="/profile" class="profile-menu-item">👤 My Profile</a>
+      <a href="/cart" class="profile-menu-item">🛒 My Cart</a>
+      <button type="button" class="profile-menu-item logout" onclick="logout(event)">🚪 Logout</button>
+    </div>
+  </div>
+</header>
 
 <!-- 👋 Personalized Greeting -->
 <div class="greeting" id="greeting" style="display: none;">
@@ -336,7 +629,6 @@
   <h3>Paracetamol 500mg</h3>
   <p>For fever and mild pain relief.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -348,7 +640,6 @@
   <h3>Ibuprofen 400mg</h3>
   <p>Pain reliever and anti-inflammatory.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -360,7 +651,6 @@
   <h3>Aspirin 325mg</h3>
   <p>Helps reduce pain, fever, and inflammation.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -372,7 +662,6 @@
   <h3>Amoxicillin 500mg</h3>
   <p>Antibiotic for bacterial infections.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -384,7 +673,6 @@
   <h3>Azithromycin 250mg</h3>
   <p>Antibiotic used for chest and throat infections.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -396,7 +684,6 @@
   <h3>Cetirizine 10mg</h3>
   <p>Relieves allergy symptoms like sneezing and itching.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -408,7 +695,6 @@
   <h3>Loratadine 10mg</h3>
   <p>Non-drowsy antihistamine for hay fever and allergies.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -420,7 +706,6 @@
   <h3>Dolo-650</h3>
   <p>Popular medicine for fever and mild pain.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -432,7 +717,6 @@
   <h3>Metformin 500mg</h3>
   <p>Helps control blood sugar levels in diabetes.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -444,7 +728,6 @@
   <h3>Atorvastatin 20mg</h3>
   <p>Lowers bad cholesterol and improves heart health.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -456,7 +739,6 @@
   <h3>Omeprazole 20mg</h3>
   <p>Reduces acidity and helps in ulcer treatment.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -468,7 +750,6 @@
   <h3>Pantoprazole 40mg</h3>
   <p>Treats acid reflux and stomach-related issues.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -480,7 +761,6 @@
   <h3>Ranitidine 150mg</h3>
   <p>Helps reduce stomach acid and heartburn.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -492,7 +772,6 @@
   <h3>Losartan 50mg</h3>
   <p>Controls high blood pressure and protects kidneys.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -504,7 +783,6 @@
   <h3>Amlodipine 5mg</h3>
   <p>Treats high blood pressure and chest pain.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -515,7 +793,6 @@
   <h3>Metoprolol 50mg</h3>
   <p>Used for high blood pressure and heart conditions.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -527,7 +804,6 @@
   <h3>Insulin Injection</h3>
   <p>Controls blood sugar levels in diabetes.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -539,7 +815,6 @@
   <h3>Hydrochlorothiazide 25mg</h3>
   <p>Diuretic used for high blood pressure.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -551,7 +826,6 @@
   <h3>Furosemide 40mg</h3>
   <p>Helps remove excess fluid in heart/kidney diseases.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -563,7 +837,6 @@
   <h3>Clopidogrel 75mg</h3>
   <p>Prevents blood clots after heart attack or stroke.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -575,7 +848,6 @@
   <h3>Warfarin 5mg</h3>
   <p>Blood thinner to prevent clot formation.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -587,7 +859,6 @@
   <h3>Heparin Injection</h3>
   <p>Used to prevent and treat blood clots.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -599,7 +870,6 @@
   <h3>Prednisolone 10mg</h3>
   <p>Steroid to reduce inflammation and allergies.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -611,7 +881,6 @@
   <h3>Hydrocortisone Cream</h3>
   <p>Used for skin inflammation, eczema, and rashes.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -623,7 +892,6 @@
   <h3>Levothyroxine 50mcg</h3>
   <p>Hormone replacement for hypothyroidism.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -635,7 +903,6 @@
   <h3>Glimepiride 2mg</h3>
   <p>Controls blood sugar in type 2 diabetes.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -647,7 +914,6 @@
   <h3>Gliclazide 80mg</h3>
   <p>Helps lower high blood sugar in diabetes.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -659,7 +925,6 @@
   <h3>Telmisartan 40mg</h3>
   <p>Reduces high blood pressure and kidney strain.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -671,7 +936,6 @@
   <h3>Enalapril 5mg</h3>
   <p>ACE inhibitor for hypertension and heart failure.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -683,7 +947,6 @@
   <h3>Lisinopril 10mg</h3>
   <p>Lowers blood pressure and improves heart health.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -695,7 +958,6 @@
   <h3>Albendazole 400mg</h3>
   <p>Antiparasitic medicine for worm infections.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -707,7 +969,6 @@
   <h3>Mebendazole 100mg</h3>
   <p>Used for deworming and intestinal parasites.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -719,7 +980,6 @@
   <h3>Chloroquine 250mg</h3>
   <p>Used in malaria prevention and treatment.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -731,7 +991,6 @@
   <h3>Hydroxychloroquine 200mg</h3>
   <p>Used for malaria, arthritis, and autoimmune diseases.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -743,7 +1002,6 @@
   <h3>Ondansetron 4mg</h3>
   <p>Prevents nausea and vomiting.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -755,7 +1013,6 @@
   <h3>Domperidone 10mg</h3>
   <p>Used for nausea, vomiting, and indigestion.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -767,7 +1024,6 @@
   <h3>Loperamide 2mg</h3>
   <p>Stops diarrhea and reduces bowel movement.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -779,7 +1035,6 @@
   <h3>Oral Rehydration Solution (ORS)</h3>
   <p>Restores fluids and electrolytes in diarrhea.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -791,7 +1046,6 @@
   <h3>Iron + Folic Acid</h3>
   <p>Used to treat anemia and iron deficiency.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -803,7 +1057,6 @@
   <h3>Vitamin B-Complex</h3>
   <p>Boosts energy and improves metabolism.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -815,7 +1068,6 @@
   <h3>Vitamin C 500mg</h3>
   <p>Boosts immunity and improves skin health.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -827,7 +1079,6 @@
   <h3>Vitamin D3 1000 IU</h3>
   <p>Strengthens bones and supports immunity.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -840,7 +1091,6 @@
   <h3>Calcium Carbonate 500mg</h3>
   <p>Improves bone strength and prevents deficiency.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -852,7 +1102,6 @@
   <h3>Zinc Sulphate 50mg</h3>
   <p>Boosts immunity and wound healing.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -864,7 +1113,6 @@
   <h3>Multivitamin Tablets</h3>
   <p>Supports overall health and wellness.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -876,7 +1124,6 @@
   <h3>Azithromycin 500mg</h3>
   <p>Strong antibiotic for bacterial infections.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -924,7 +1171,6 @@
   <h3>Ceftriaxone Injection</h3>
   <p>Broad-spectrum antibiotic injection.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -936,7 +1182,6 @@
   <h3>Doxycycline 100mg</h3>
   <p>Used for infections like acne and malaria prevention.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -948,7 +1193,6 @@
   <h3>Erythromycin 250mg</h3>
   <p>Antibiotic for respiratory and skin infections.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -960,7 +1204,6 @@
   <h3>Ciprofloxacin 500mg</h3>
   <p>Powerful antibiotic for urinary and gut infections.</p>
   <div class="buttons">
-    <button class="shop-btn">Shop Now</button>
     <button class="cart-btn">Add to Cart</button>
     <button class="wishlist-btn"><i class="fa-solid fa-heart"></i></button>
   </div>
@@ -974,11 +1217,46 @@
 
 <!-- 📌 Bottom Navigation -->
 <div class="bottom-nav">
-  <a href="/" class="active"><i class="fa-solid fa-user"></i><span>My Profile</span></a>
+  <a href="/category" class="active"><i class="fa-solid fa-home"></i><span>Home</span></a>
   <a href="/medicine"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
-  <a href="/kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
+  <a href="/my-kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>My Kits</span></a>
   <a href="/cart"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></a>
-  <a href="/kit"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
+  <a href="/schedule"><i class="fa-solid fa-calendar-days"></i><span>Schedule</span></a>
+</div>
+
+<!-- Safety Confirmation Modal -->
+<div id="safetyModal" class="safety-modal-overlay" aria-hidden="true">
+  <div class="safety-modal" role="dialog" aria-modal="true">
+    <div class="safety-modal-header">
+      <div>
+        <p class="status-label" style="margin:0; font-size:12px; color:#64748b; text-transform:uppercase; letter-spacing:0.5px;">Safety Check</p>
+        <h3 id="safetyMedicineName" style="margin:4px 0 0;">Medicine Name</h3>
+      </div>
+      <button type="button" class="safety-close" id="safetyCloseBtn" aria-label="Close">&times;</button>
+    </div>
+
+    <div style="margin-bottom:16px; display:flex; justify-content:space-between; align-items:center;">
+      <span id="safetyStatusBadge" class="status-badge success">Safe to use</span>
+      <small id="safetyDecisionText" style="color:#475569;">We did not find any conflicts.</small>
+    </div>
+
+    <div class="safety-section">
+      <h4>Diseases on file</h4>
+      <div id="safetyDiseaseList" class="chip-list"></div>
+    </div>
+
+    <div class="safety-section">
+      <h4>Allergies on file</h4>
+      <div id="safetyAllergyList" class="chip-list"></div>
+    </div>
+
+    <div id="safetyConflictList"></div>
+
+    <div class="safety-modal-actions">
+      <button type="button" class="safety-cancel" id="safetyCancelBtn">Cancel</button>
+      <button type="button" class="safety-confirm" id="safetyConfirmBtn">Add to Cart</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -1051,6 +1329,113 @@
     'Green Tea': 60
   };
   
+  const medicineDiseaseWarnings = {
+    'Paracetamol 500mg': [
+      { keyword: 'liver', label: 'Liver disease', note: 'Paracetamol is metabolized through the liver.' }
+    ],
+    'Paracetamol 650mg': [
+      { keyword: 'liver', label: 'Liver disease', note: 'High doses may injure the liver.' }
+    ],
+    'Ibuprofen 400mg': [
+      { keyword: 'asthma', label: 'Asthma', note: 'NSAIDs can trigger asthma attacks.' },
+      { keyword: 'kidney', label: 'Kidney disease', note: 'May reduce kidney blood flow.' },
+      { keyword: 'ulcer', label: 'Stomach ulcer', note: 'Increases bleeding risk.' },
+      { keyword: 'heart', label: 'Heart disease', note: 'Can elevate blood pressure.' }
+    ],
+    'Aspirin 325mg': [
+      { keyword: 'asthma', label: 'Asthma', note: 'Salicylates sometimes worsen asthma.' },
+      { keyword: 'bleed', label: 'Bleeding disorders', note: 'Already increases bleeding risk.' }
+    ],
+    'Amoxicillin 500mg': [
+      { keyword: 'kidney', label: 'Kidney disease', note: 'Dose adjustment needed in renal impairment.' }
+    ],
+    'Azithromycin 250mg': [
+      { keyword: 'liver', label: 'Liver disease', note: 'Use cautiously with hepatic impairment.' }
+    ],
+    'Metformin 500mg': [
+      { keyword: 'kidney', label: 'Kidney disease', note: 'Risk of lactic acidosis in renal disease.' },
+      { keyword: 'liver', label: 'Liver disease', note: 'Monitor closely in hepatic impairment.' }
+    ],
+    'Atorvastatin 20mg': [
+      { keyword: 'liver', label: 'Liver disease', note: 'Active liver disease is a contraindication.' }
+    ],
+    'Warfarin 5mg': [
+      { keyword: 'bleed', label: 'Bleeding disorders', note: 'Drug already thins the blood.' }
+    ],
+    'Clopidogrel 75mg': [
+      { keyword: 'bleed', label: 'Bleeding disorders', note: 'Inhibits platelet aggregation.' }
+    ],
+    'Insulin Injection': [
+      { keyword: 'hypogly', label: 'Hypoglycemia', note: 'Monitor if you frequently have low sugar episodes.' }
+    ],
+    'Furosemide 40mg': [
+      { keyword: 'kidney', label: 'Kidney disease', note: 'Requires monitoring of electrolytes.' }
+    ],
+    'Losartan 50mg': [
+      { keyword: 'pregnan', label: 'Pregnancy', note: 'Not recommended during pregnancy.' }
+    ]
+  };
+
+  const userMedicalProfile = {
+    diseases: [],
+    profileAllergies: []
+  };
+
+  function splitToList(value) {
+    if (!value) return [];
+    if (Array.isArray(value)) {
+      return value.filter(item => typeof item === 'string' && item.trim().length > 0).map(item => item.trim());
+    }
+    return value
+      .split(/[,;/]|and/gi)
+      .map(item => item.trim())
+      .filter(item => item.length > 0);
+  }
+
+  async function loadUserMedicalProfile() {
+    try {
+      const response = await fetch('/api/profile/me', { credentials: 'include' });
+      if (!response.ok) return;
+      const data = await response.json();
+      if (data && data.success && data.user) {
+        userMedicalProfile.diseases = splitToList(data.user.disease);
+        userMedicalProfile.profileAllergies = splitToList(data.user.allergy);
+      }
+    } catch (error) {
+      console.warn('Unable to load medical profile', error);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', loadUserMedicalProfile);
+
+  function getActiveAllergies() {
+    const combined = [];
+    userAllergies.forEach(allergy => combined.push(allergy));
+    (userMedicalProfile.profileAllergies || []).forEach(allergy => combined.push(allergy));
+    return [...new Set(combined.filter(item => item && item.trim().length > 0))];
+  }
+
+  function getDiseaseConflicts(medicineName) {
+    const warnings = medicineDiseaseWarnings[medicineName];
+    if (!warnings || !userMedicalProfile.diseases.length) return [];
+    const conflicts = [];
+    userMedicalProfile.diseases.forEach(disease => {
+      const normalized = disease.toLowerCase();
+      warnings.forEach(rule => {
+        if (normalized.includes(rule.keyword)) {
+          conflicts.push({
+            disease: disease,
+            label: rule.label || disease,
+            note: rule.note || 'Marked unsafe for this condition.'
+          });
+        }
+      });
+    });
+    return conflicts.filter((conflict, index, self) =>
+      index === self.findIndex(item => item.disease === conflict.disease && item.label === conflict.label)
+    );
+  }
+  
   // Add data attributes to medicine cards
   document.querySelectorAll('.category').forEach(card => {
     const name = card.querySelector('h3').textContent.trim();
@@ -1061,11 +1446,15 @@
   
   // Prevent adding allergic medicines to cart
   document.addEventListener('click', function(e) {
-    if (e.target.classList.contains('cart-btn') || e.target.classList.contains('shop-btn')) {
+    if (e.target.classList.contains('cart-btn')) {
+      return;
+    }
+    if (e.target.classList.contains('shop-btn')) {
       const medicineCard = e.target.closest('.category');
       if (medicineCard) {
         const medicineName = medicineCard.querySelector('h3').textContent.trim();
-        if (hasMatchingAllergies(medicineName)) {
+        const allergyMatches = hasMatchingAllergies(medicineName);
+        if (allergyMatches.length) {
           e.preventDefault();
           e.stopPropagation();
           showBlockingError(`This medicine contains ingredients you're allergic to and cannot be purchased.`);
@@ -1076,47 +1465,24 @@
   });
 
   document.querySelectorAll(".cart-btn").forEach(button => {
-    button.addEventListener("click", async (e) => {
+    button.addEventListener("click", (e) => {
+      e.preventDefault();
       const medicineCard = e.target.closest(".category");
-      const medicineName = medicineCard.querySelector("h3").innerText;
+      const medicineName = medicineCard.querySelector("h3").innerText.trim();
       const price = parseFloat(medicineCard.dataset.price) || 50;
       const productId = medicineCard.dataset.productId || medicineName.replace(/\s+/g, '-').toLowerCase();
-      
-      // Check if user has milk/lactose allergy and medicine contains milk
-      const hasMilkAllergy = userAllergies.some(allergy => 
-        allergy.toLowerCase().includes('milk') || allergy.toLowerCase().includes('lactose')
-      );
-      
-      if (hasMilkAllergy && containsMilk(medicineName)) {
-        alert('⚠️ WARNING: This medicine contains milk/lactose which you are allergic to. Please consult your doctor before purchasing.');
-        return;
-      }
-      
-      // Add to cart via API
-      try {
-        const response = await fetch('/api/cart/add', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            product_id: productId,
-            product_name: medicineName,
-            price: price,
-            quantity: 1,
-            category: 'main'
-          })
-        });
-        
-        const result = await response.json();
-        if (result.success) {
-          // Show notification instead of redirecting
-          showNotification(medicineName + ' added to cart!', 'success');
-        } else {
-          showNotification('Error: ' + result.message, 'error');
-        }
-      } catch (error) {
-        console.error('Error adding to cart:', error);
-        showNotification('Error adding to cart. Please try again.', 'error');
-      }
+      const allergyMatches = hasMatchingAllergies(medicineName);
+      const diseaseConflicts = getDiseaseConflicts(medicineName);
+
+      openSafetyModal({
+        medicineName,
+        price,
+        allergyMatches,
+        diseaseConflicts,
+        userAllergies: getActiveAllergies(),
+        userDiseases: userMedicalProfile.diseases,
+        onConfirm: () => performCartAdd({ medicineName, price, productId })
+      });
     });
   });
 
@@ -1320,21 +1686,6 @@
 });
 
 
-  // 👤 Profile Button → Redirect to user-specific profile
-  document.querySelectorAll(".profile-btn").forEach(button => {
-    button.addEventListener("click", (e) => {
-      // Get current user ID from localStorage
-      const lastLogin = localStorage.getItem('lastLogin');
-      if (lastLogin) {
-        const userData = JSON.parse(lastLogin);
-        window.location.href = "/?userId=" + userData.id;
-      } else {
-        alert("❌ Please login first to access your profile.");
-        window.location.href = "/login";
-      }
-    });
-  });
-
   // 👋 Personalized Greeting
   function showPersonalizedGreeting() {
     console.log('🔍 Checking for personalized greeting...');
@@ -1372,11 +1723,274 @@
     }
   }
 
+  // ===== PROFILE DROPDOWN FUNCTIONS =====
+  function toggleProfileMenu(event) {
+    if (event) event.preventDefault();
+    event.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    const menu = document.getElementById('profileMenu');
+    dropdown.classList.toggle('open');
+    menu.classList.toggle('show');
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', function(event) {
+    const dropdown = document.getElementById('profileDropdown');
+    const menu = document.getElementById('profileMenu');
+    if (dropdown && !dropdown.contains(event.target)) {
+      dropdown.classList.remove('open');
+      menu.classList.remove('show');
+    }
+  });
+
+  // Load user data for profile dropdown
+  async function loadProfileData() {
+    try {
+      const response = await fetch('/api/user/login-status');
+      if (response.ok) {
+        const data = await response.json();
+        if (data.logged_in) {
+          const username = data.username || 'User';
+          const email = data.email || '';
+          const initial = username.charAt(0).toUpperCase();
+          
+          // Update profile button
+          document.getElementById('profileName').textContent = username;
+          document.getElementById('profileAvatar').textContent = initial;
+          
+          // Update dropdown menu
+          document.getElementById('menuUserName').textContent = username;
+          document.getElementById('menuUserEmail').textContent = email || 'No email';
+          
+          // Show dropdown
+          document.getElementById('profileDropdown').style.display = 'block';
+        } else {
+          document.getElementById('profileDropdown').style.display = 'none';
+        }
+      } else {
+        document.getElementById('profileDropdown').style.display = 'none';
+      }
+    } catch (error) {
+      console.error('Error loading profile data:', error);
+      document.getElementById('profileDropdown').style.display = 'none';
+    }
+  }
+
+  // Logout function
+  function logout(event) {
+    if (event) event.preventDefault();
+    if (confirm('Are you sure you want to logout?')) {
+      window.location.href = '/logout';
+    }
+  }
+
   // Show greeting when page loads
   window.onload = function() {
     console.log('🚀 Page loaded, showing greeting...');
     showPersonalizedGreeting();
+    loadProfileData(); // Load user profile data
+    
+    // Add Kit button to each medicine card
+    addKitButtonsToCards();
   };
+  
+  // Add "Add to Kit" button to each medicine card
+  function addKitButtonsToCards() {
+    const cards = document.querySelectorAll('.category');
+    cards.forEach(card => {
+      // Check if kit button already exists
+      if (card.querySelector('.kit-btn')) return;
+      
+      const buttonsDiv = card.querySelector('.buttons');
+      if (buttonsDiv) {
+        const kitBtn = document.createElement('button');
+        kitBtn.className = 'kit-btn';
+        kitBtn.innerHTML = '<i class="fas fa-pills"></i> Add to Kit';
+        kitBtn.onclick = function(e) {
+          e.stopPropagation();
+          const medicineName = card.querySelector('h3').textContent;
+          openKitModal(medicineName);
+        };
+        buttonsDiv.appendChild(kitBtn);
+      }
+    });
+  }
+  
+  // Open kit modal with existing kits and create new option
+  function openKitModal(medicineName) {
+    const modal = document.getElementById('kitModal');
+    if (!modal) return;
+    
+    document.getElementById('selectedMedicine').value = medicineName;
+    document.getElementById('medicineNameDisplay').textContent = medicineName;
+    modal.classList.add('show');
+    
+    // Reset form
+    document.getElementById('newKitForm').style.display = 'none';
+    document.getElementById('kitNameInput').value = '';
+    
+    // First try to get phone from login status API
+    fetch('/api/user/login-status')
+      .then(res => res.json())
+      .then(data => {
+        if (data.logged_in && data.phone) {
+          // User is logged in and has phone
+          document.getElementById('userPhoneInput').value = data.phone;
+          loadKitsForModal(data.phone);
+        } else {
+          // Check localStorage for phone
+          const userData = localStorage.getItem('userData');
+          let phone = '';
+          if (userData) {
+            const user = JSON.parse(userData);
+            phone = user.phone || '';
+          }
+          
+          if (phone) {
+            document.getElementById('userPhoneInput').value = phone;
+            loadKitsForModal(phone);
+          } else {
+            document.getElementById('kitListContainer').innerHTML = '<p style="text-align: center; color: #666;">Please login to see your kits</p>';
+          }
+        }
+      })
+      .catch(err => {
+        // Fallback to localStorage
+        const userData = localStorage.getItem('userData');
+        if (userData) {
+          const user = JSON.parse(userData);
+          if (user.phone) {
+            document.getElementById('userPhoneInput').value = user.phone;
+            loadKitsForModal(user.phone);
+            return;
+          }
+        }
+        document.getElementById('kitListContainer').innerHTML = '<p style="text-align: center; color: #666;">Please login to see your kits</p>';
+      });
+  }
+  
+  // Load kits by phone from modal input
+  function loadKitsFromModal() {
+    const phone = document.getElementById('userPhoneInput').value.trim();
+    if (phone) {
+      loadKitsForModal(phone);
+    } else {
+      alert('Please enter your phone number');
+    }
+  }
+  
+  // Close kit modal
+  function closeKitModal() {
+    document.getElementById('kitModal').classList.remove('show');
+  }
+  
+  // Load kits for modal
+  function loadKitsForModal(phone) {
+    const container = document.getElementById('kitListContainer');
+    container.innerHTML = '<p style="text-align: center; color: #888;">Loading...</p>';
+    
+    fetch('/kit/user/' + phone)
+      .then(res => res.json())
+      .then(data => {
+        console.log('Kits response:', data);
+        if (data.success && data.kits && data.kits.length > 0) {
+          let html = '';
+          data.kits.forEach(kit => {
+            // Check if medicine already in kit
+            const medicineName = document.getElementById('selectedMedicine').value;
+            const alreadyInKit = kit.items && kit.items.some(item => item.medicine_name === medicineName);
+            
+            html += `<div class="kit-option" onclick="addToExistingKit(${kit.id})" style="${alreadyInKit ? 'background: #e8f5e9;' : ''}">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                  <div style="font-weight: 600; color: #333;">${kit.kit_name}</div>
+                  <div style="font-size: 12px; color: #888;">${kit.items ? kit.items.length : 0} medicines</div>
+                </div>
+                ${alreadyInKit ? '<span style="color: green;"><i class="fas fa-check-circle"></i> Added</span>' : '<button style="background: #6f42c1; color: white; border: none; padding: 5px 12px; border-radius: 4px; cursor: pointer;">Add</button>'}
+              </div>
+            </div>`;
+          });
+          container.innerHTML = html;
+        } else {
+          container.innerHTML = '<p style="text-align: center; color: #666;">No kits found. Create a new kit below!</p>';
+        }
+      })
+      .catch(err => {
+        console.error('Error loading kits:', err);
+        container.innerHTML = '<p style="text-align: center; color: red;">Error loading kits</p>';
+      });
+  }
+  
+  // Show new kit form
+  function showNewKitForm() {
+    document.getElementById('newKitForm').style.display = 'block';
+  }
+  
+  // Add to existing kit
+  function addToExistingKit(kitId) {
+    const medicineName = document.getElementById('selectedMedicine').value;
+    const phone = document.getElementById('userPhoneInput').value.trim();
+    
+    fetch('/kit/' + kitId, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'add',
+        item: { medicine_name: medicineName, quantity: 1 }
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        alert('Medicine added to kit! Visit /my-kit to manage your kits.');
+        closeKitModal();
+      } else {
+        alert('Error: ' + data.message);
+      }
+    })
+    .catch(err => {
+      alert('Error adding to kit');
+    });
+  }
+  
+  // Create new kit and add medicine
+  function createKitAndAdd() {
+    const kitName = document.getElementById('kitNameInput').value.trim();
+    const phone = document.getElementById('userPhoneInput').value.trim();
+    const medicineName = document.getElementById('selectedMedicine').value;
+    
+    if (!kitName) {
+      alert('Please enter a kit name');
+      return;
+    }
+    
+    if (!phone) {
+      alert('Please enter your phone number');
+      return;
+    }
+    
+    fetch('/kit/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        phone: phone,
+        kit_name: kitName,
+        items: [{ medicine_name: medicineName, quantity: 1 }]
+      })
+    })
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        alert('Kit created and medicine added! Visit /my-kit to manage your kits.');
+        closeKitModal();
+      } else {
+        alert('Error: ' + data.message);
+      }
+    })
+    .catch(err => {
+      alert('Error creating kit');
+    });
+  }
 </script>
 
   <script>
@@ -1590,21 +2204,26 @@
 
     // Function to check if a medicine contains any of the user's allergies
     function hasMatchingAllergies(medicineName) {
-      // First check for milk allergy specifically
-      const hasMilkAllergy = userAllergies.some(allergy => 
+      const matches = [];
+      const activeAllergies = getActiveAllergies();
+      const hasMilkAllergy = activeAllergies.some(allergy => 
         allergy.toLowerCase().includes('milk') || allergy.toLowerCase().includes('lactose')
       );
       
       if (hasMilkAllergy && containsMilk(medicineName)) {
-        return ['Milk/Lactose'];
+        matches.push('Milk/Lactose');
       }
       
       const medicineAllergens = medicineAllergies[medicineName] || [];
-      return userAllergies.some(userAllergy => 
-        medicineAllergens.some(medAllergen => 
-          medAllergen.toLowerCase() === userAllergy.toLowerCase()
-        )
-      );
+      activeAllergies.forEach(userAllergy => {
+        const normalized = userAllergy.toLowerCase();
+        const hasMatch = medicineAllergens.some(medAllergen => medAllergen.toLowerCase() === normalized);
+        if (hasMatch) {
+          matches.push(userAllergy);
+        }
+      });
+      
+      return [...new Set(matches)];
     }
 
     // Check medicines against user's allergies
@@ -1612,8 +2231,9 @@
       // Clear existing warnings
       document.querySelectorAll('.allergy-warning, .allergy-safe').forEach(el => el.remove());
       
+      const activeAllergies = getActiveAllergies();
       // Check if user has milk/lactose allergy
-      const hasMilkAllergy = userAllergies.some(allergy => 
+      const hasMilkAllergy = activeAllergies.some(allergy => 
         allergy.toLowerCase().includes('milk') || allergy.toLowerCase().includes('lactose')
       );
       
@@ -1633,7 +2253,7 @@
         
         // Check for other allergies
         const otherMatchingAllergens = [];
-        userAllergies.forEach(userAllergy => {
+        activeAllergies.forEach(userAllergy => {
           const isMilkRelated = userAllergy.toLowerCase().includes('milk') || 
                               userAllergy.toLowerCase().includes('lactose');
           if (!isMilkRelated) { // Skip milk allergies as they're handled separately
@@ -1675,7 +2295,7 @@
             shopNowBtn.style.cursor = 'not-allowed';
             shopNowBtn.title = 'Cannot shop - contains allergens';
           }
-        } else if (userAllergies.length > 0) {
+        } else if (activeAllergies.length > 0) {
           // Only show safe message if user has allergies set but no matches
           const safe = createSafeMessage();
           category.style.position = 'relative';
@@ -1806,6 +2426,135 @@
         }, 500);
       }, 3000);
     }
+
+    const safetyModalEl = document.getElementById('safetyModal');
+    const safetyMedicineNameEl = document.getElementById('safetyMedicineName');
+    const safetyDiseaseListEl = document.getElementById('safetyDiseaseList');
+    const safetyAllergyListEl = document.getElementById('safetyAllergyList');
+    const safetyConflictListEl = document.getElementById('safetyConflictList');
+    const safetyStatusBadgeEl = document.getElementById('safetyStatusBadge');
+    const safetyDecisionTextEl = document.getElementById('safetyDecisionText');
+    const safetyConfirmBtn = document.getElementById('safetyConfirmBtn');
+    const safetyCancelBtn = document.getElementById('safetyCancelBtn');
+    const safetyCloseBtn = document.getElementById('safetyCloseBtn');
+
+    let pendingConfirmAction = null;
+
+    function renderChipList(target, values, emptyLabel) {
+      target.innerHTML = '';
+      const list = values && values.length ? values : [];
+      if (list.length === 0) {
+        const span = document.createElement('span');
+        span.style.color = '#94a3b8';
+        span.textContent = emptyLabel;
+        target.appendChild(span);
+        return;
+      }
+      list.forEach(value => {
+        const chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = value;
+        target.appendChild(chip);
+      });
+    }
+
+    function openSafetyModal(options) {
+      pendingConfirmAction = options.onConfirm;
+      safetyMedicineNameEl.textContent = options.medicineName;
+      renderChipList(
+        safetyDiseaseListEl,
+        (options.userDiseases && options.userDiseases.length ? options.userDiseases : userMedicalProfile.diseases),
+        'No medical conditions recorded'
+      );
+      renderChipList(
+        safetyAllergyListEl,
+        (options.userAllergies && options.userAllergies.length ? options.userAllergies : getActiveAllergies()),
+        'No allergies recorded'
+      );
+
+      const hasConflict = (options.allergyMatches && options.allergyMatches.length) || (options.diseaseConflicts && options.diseaseConflicts.length);
+      if (hasConflict) {
+        safetyStatusBadgeEl.textContent = 'Needs Attention';
+        safetyStatusBadgeEl.classList.remove('success');
+        safetyStatusBadgeEl.classList.add('warning');
+        safetyDecisionTextEl.textContent = 'We found potential conflicts. Continue only if a doctor approves.';
+        safetyConfirmBtn.textContent = 'Proceed Anyway';
+        safetyConfirmBtn.classList.add('warning');
+
+        const conflictItems = [];
+        if (options.allergyMatches && options.allergyMatches.length) {
+          conflictItems.push(`<li>Matches allergy list: ${options.allergyMatches.join(', ')}</li>`);
+        }
+        if (options.diseaseConflicts && options.diseaseConflicts.length) {
+          options.diseaseConflicts.forEach(conflict => {
+            conflictItems.push(`<li>${conflict.label}: ${conflict.note}</li>`);
+          });
+        }
+        safetyConflictListEl.innerHTML = `
+          <div class="safety-conflicts">
+            <strong>Why this is flagged:</strong>
+            <ul>${conflictItems.join('')}</ul>
+          </div>
+        `;
+      } else {
+        safetyStatusBadgeEl.textContent = 'Safe to use';
+        safetyStatusBadgeEl.classList.remove('warning');
+        safetyStatusBadgeEl.classList.add('success');
+        safetyDecisionTextEl.textContent = 'No matching diseases or allergies were found for this medicine.';
+        safetyConfirmBtn.textContent = 'Add to Cart';
+        safetyConfirmBtn.classList.remove('warning');
+        safetyConflictListEl.innerHTML = '';
+      }
+
+      safetyModalEl.classList.add('show');
+      safetyModalEl.setAttribute('aria-hidden', 'false');
+    }
+
+    function closeSafetyModal() {
+      safetyModalEl.classList.remove('show');
+      safetyModalEl.setAttribute('aria-hidden', 'true');
+      pendingConfirmAction = null;
+    }
+
+    safetyConfirmBtn.addEventListener('click', () => {
+      if (pendingConfirmAction) {
+        pendingConfirmAction();
+      }
+      closeSafetyModal();
+    });
+
+    safetyCancelBtn.addEventListener('click', closeSafetyModal);
+    safetyCloseBtn.addEventListener('click', closeSafetyModal);
+    safetyModalEl.addEventListener('click', (event) => {
+      if (event.target === safetyModalEl) {
+        closeSafetyModal();
+      }
+    });
+
+    async function performCartAdd(payload) {
+      try {
+        const response = await fetch('/api/cart/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            product_id: payload.productId,
+            product_name: payload.medicineName,
+            price: payload.price,
+            quantity: 1,
+            category: 'main'
+          })
+        });
+        const result = await response.json();
+        if (result.success) {
+          showNotification(payload.medicineName + ' added to cart!', 'success');
+        } else {
+          showNotification('Error: ' + result.message, 'error');
+        }
+      } catch (error) {
+        console.error('Error adding to cart:', error);
+        showNotification('Error adding to cart. Please try again.', 'error');
+      }
+    }
     
     // Add keypress event for custom allergy input
     document.getElementById('customAllergy')?.addEventListener('keypress', function(e) {
@@ -1857,6 +2606,175 @@
     .form-check-input {
       cursor: pointer;
     }
+    
+    /* Kit Button Styles */
+    .kit-btn {
+      background-color: #6f42c1;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: 0.3s;
+    }
+    
+    .kit-btn:hover {
+      background-color: #5a32a3;
+      transform: scale(1.05);
+    }
+    
+    /* Kit Modal Styles */
+    .kit-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .kit-modal.show {
+      display: flex;
+    }
+    
+    .kit-modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+    
+    .kit-modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+    
+    .kit-modal-header h3 {
+      font-size: 20px;
+      color: #333;
+      margin: 0;
+    }
+    
+    .kit-modal-close {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #888;
+    }
+    
+    .kit-list {
+      max-height: 250px;
+      overflow-y: auto;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      margin-bottom: 15px;
+    }
+    
+    .kit-option {
+      padding: 12px;
+      border-bottom: 1px solid #f0f0f0;
+      cursor: pointer;
+    }
+    
+    .kit-option:hover {
+      background: #f8f9fa;
+    }
+    
+    .kit-option.selected {
+      background: #e7f3ff;
+    }
+    
+    .kit-option-name {
+      font-weight: 600;
+      color: #333;
+    }
+    
+    .kit-option-count {
+      font-size: 12px;
+      color: #888;
+    }
+    
+    .new-kit-option {
+      padding: 12px;
+      border: 2px dashed #6f42c1;
+      border-radius: 8px;
+      text-align: center;
+      cursor: pointer;
+      color: #6f42c1;
+      font-weight: 600;
+    }
+    
+    .new-kit-option:hover {
+      background: #f3efff;
+    }
   </style>
+
+<!-- Kit Modal -->
+<div class="kit-modal" id="kitModal">
+  <div class="kit-modal-content">
+    <div class="kit-modal-header">
+      <h3>💊 Add to Kit</h3>
+      <button class="kit-modal-close" onclick="closeKitModal()">&times;</button>
+    </div>
+    
+    <p style="margin-bottom: 15px; color: #666;">
+      Adding: <strong id="medicineNameDisplay"></strong>
+    </p>
+    
+    <!-- Phone Input to Load Kits -->
+    <div id="phoneInputContainer" style="margin-bottom: 15px;">
+      <label style="font-weight: 600; color: #333;">Your Phone Number:</label>
+      <div style="display: flex; gap: 10px; margin-top: 5px;">
+        <input type="tel" id="userPhoneInput" placeholder="Enter phone number" style="flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+        <button onclick="loadKitsFromModal()" style="padding: 10px 20px; background: #007bff; color: white; border: none; border-radius: 6px; cursor: pointer;">Load Kits</button>
+      </div>
+    </div>
+    
+    <!-- Existing Kits -->
+    <div style="margin-bottom: 15px;">
+      <label style="font-weight: 600; color: #333;">Your Existing Kits:</label>
+      <div id="kitListContainer" style="max-height: 200px; overflow-y: auto; border: 1px solid #ddd; border-radius: 8px; margin-top: 8px;">
+        <p style="text-align: center; color: #888; padding: 20px;">Enter phone number and click Load to see your kits</p>
+      </div>
+    </div>
+    
+    <!-- Divider -->
+    <div style="text-align: center; margin: 15px 0; color: #888;">
+      <span>OR</span>
+    </div>
+    
+    <!-- Create New Kit -->
+    <div>
+      <button onclick="showNewKitForm()" style="width: 100%; padding: 12px; background: #6f42c1; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600;">
+        <i class="fas fa-plus"></i> Create New Kit
+      </button>
+    </div>
+    
+    <!-- New Kit Form -->
+    <div id="newKitForm" style="display: none; margin-top: 15px; padding: 15px; background: #f8f9fa; border-radius: 8px;">
+      <div style="margin-bottom: 10px;">
+        <label style="display: block; margin-bottom: 5px; font-weight: 600; color: #333;">Kit Name</label>
+        <input type="text" id="kitNameInput" placeholder="e.g., My Monthly Medicines" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 6px;">
+      </div>
+      <button onclick="createKitAndAdd()" style="width: 100%; padding: 12px; background: #28a745; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
+        Create & Add Medicine
+      </button>
+    </div>
+    
+    <input type="hidden" id="selectedMedicine">
+  </div>
+</div>
+
 </body>
 </html>

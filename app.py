@@ -14,11 +14,39 @@ from dotenv import load_dotenv
 from uuid import uuid4
 from apscheduler.schedulers.background import BackgroundScheduler
 
+# Import database module
+import database
+
 # Import blueprints from routes
 from routes.health_routes import health_bp, medicine_bp, maps_bp
+from routes.kits import kit_bp
+from routes.auth_routes import auth_bp
+from routes.profile_routes import profile_bp
+
+# Import models and configure SQLAlchemy
+from models import db, seed_medicines
 
 app = Flask(__name__, template_folder='templates')
 app.secret_key = os.getenv("SECRET_KEY", "medicine-tracker-secret-key-2024")
+
+# Configure SQLAlchemy
+app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///medicine_kit.db'
+app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+db.init_app(app)
+
+# Configure Session for Remember Me Feature
+app.config['PERMANENT_SESSION_LIFETIME'] = timedelta(days=30)
+app.config['SESSION_REFRESH_EACH_REQUEST'] = True
+app.config['SESSION_COOKIE_SECURE'] = False  # Set to True in production with HTTPS
+app.config['SESSION_COOKIE_HTTPONLY'] = True
+app.config['SESSION_COOKIE_SAMESITE'] = 'Lax'
+
+# Create database tables
+with app.app_context():
+    db.create_all()
+    # Seed sample medicines
+    seed_medicines()
+
 CORS(app)
 load_dotenv()
 
@@ -26,6 +54,29 @@ load_dotenv()
 app.register_blueprint(health_bp)
 app.register_blueprint(medicine_bp)
 app.register_blueprint(maps_bp)
+app.register_blueprint(kit_bp, url_prefix='/kit')
+app.register_blueprint(auth_bp)
+app.register_blueprint(profile_bp)
+
+# =====================================================================
+# --- LOGIN REQUIRED DECORATOR ---
+# =====================================================================
+
+def login_required(f):
+    """Decorator to require login for protected routes"""
+    from functools import wraps
+    @wraps(f)
+    def decorated_function(*args, **kwargs):
+        if 'user_id' not in session:
+            return redirect(url_for('serve_login'))
+        # Prevent back button cache
+        from flask import make_response
+        response = make_response(f(*args, **kwargs))
+        response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+        response.headers['Pragma'] = 'no-cache'
+        response.headers['Expires'] = '0'
+        return response
+    return decorated_function
 
 # =====================================================================
 # --- DATABASE INITIALIZATION ---
@@ -294,9 +345,9 @@ def api_cart_clear():
 # =====================================================================
 
 @app.route('/cart')
+@login_required
 def serve_cart():
-    """Serve cart page"""
-    # Cart can be viewed without login, but checkout requires login
+    """Serve cart page - requires login"""
     return render_template("user/cart.html")
 
 @app.route('/api/user/login-status', methods=['GET'])
@@ -597,7 +648,7 @@ def send_whatsapp(phone, message):
 
 def get_user_phone(user_id):
     """
-    Get user's phone number from login data.
+    Get user's phone number from database.
     
     Args:
         user_id: User ID to look up
@@ -606,10 +657,9 @@ def get_user_phone(user_id):
         str: Phone number or None if not found
     """
     try:
-        login_data = load_json_file(LOGIN_FILE)
-        for user in login_data.get('users', []):
-            if str(user.get('id')) == str(user_id):
-                return user.get('phone')
+        user = database.get_user_by_id(int(user_id))
+        if user:
+            return user.get('phone')
     except Exception as e:
         print(f"Error getting user phone: {e}")
     return None
@@ -617,7 +667,7 @@ def get_user_phone(user_id):
 
 def get_user_name(user_id):
     """
-    Get user's name from login data.
+    Get user's name from database.
     
     Args:
         user_id: User ID to look up
@@ -626,10 +676,9 @@ def get_user_name(user_id):
         str: Username or None if not found
     """
     try:
-        login_data = load_json_file(LOGIN_FILE)
-        for user in login_data.get('users', []):
-            if str(user.get('id')) == str(user_id):
-                return user.get('username')
+        user = database.get_user_by_id(int(user_id))
+        if user:
+            return user.get('username')
     except Exception as e:
         print(f"Error getting user name: {e}")
     return None
@@ -840,103 +889,176 @@ def get_order_details(order_number):
 
 @app.route('/')
 def serve_index():
+    """Splash page - redirect to category if already logged in"""
+    # If user is already logged in, skip splash and intro
+    if 'user_id' in session:
+        return redirect(url_for('serve_category'))
+    # Otherwise show splash page
+    return render_template("app.html")
+
+@app.route('/intro')
+def serve_intro():
+    """Intro page - redirect to category if already logged in"""
+    # If user is already logged in, skip intro
+    if 'user_id' in session:
+        return redirect(url_for('serve_category'))
     return render_template("user/1st.html")
 
 @app.route('/login')
 def serve_login():
-    return render_template("user/login.html")
+    """Redirect to new login-v2 page"""
+    return redirect(url_for('serve_login_v2'))
+
+@app.route('/login-v2')
+def serve_login_v2():
+    """Enhanced login page with password and remember me"""
+    if 'user_id' in session:
+        return redirect(url_for('serve_category'))
+    from flask import make_response
+    response = make_response(render_template("user/login-v2.html"))
+    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['Expires'] = '0'
+    return response
+
+@app.route('/register')
+def serve_register():
+    """Redirect to new register-v2 page"""
+    return redirect(url_for('serve_register_v2'))
+
+@app.route('/register-v2')
+def serve_register_v2():
+    """Enhanced registration page with password and email"""
+    if 'user_id' in session:
+        return redirect(url_for('serve_category'))
+    return render_template("user/register-v2.html")
+
+@app.route('/profile')
+@login_required
+def serve_profile():
+    """User profile edit page"""
+    return render_template("user/profile-edit.html")
+
+@app.route('/logout')
+def serve_logout():
+    """Logout - clear session and redirect to login"""
+    session.clear()
+    # Prevent back button access by setting cache control headers
+    from flask import make_response
+    response = make_response(redirect(url_for('serve_login')))
+    response.headers['Cache-Control'] = 'no-cache, no-store, must-revalidate'
+    response.headers['Pragma'] = 'no-cache'
+    response.headers['Expires'] = '0'
+    return response
 
 @app.route('/category')
+@login_required
 def serve_category():
+    """Category page - requires login"""
     return render_template("user/category.html")
 
 @app.route('/shop')
+@login_required
 def serve_shop():
     return render_template("user/shop.html")
 
 @app.route('/medicine')
+@login_required
 def serve_medicine():
     return render_template("user/medicine.html")
 
 @app.route('/kit')
+@login_required
 def serve_kit():
-    return render_template("user/default.html")
+    """Legacy kit route - serve the My Kits page"""
+    return render_template("user/kit.html")
 
 @app.route('/order')
+@login_required
 def serve_order():
     return render_template("user/order.html")
 
 @app.route('/order-success')
+@login_required
 def serve_order_success():
     return render_template("user/order-success.html")
 
 @app.route('/siddha')
+@login_required
 def serve_siddha():
     return render_template("user/siddha.html")
 
 @app.route('/diet')
+@login_required
 def serve_diet():
     return render_template("user/diet.html")
 
 @app.route('/prescription')
+@login_required
 def serve_prescription():
-    return render_template("user/prescription.html")
+    return render_template("user/prescription_scanner_main.html")
 
 @app.route('/prescription-scanner')
+@login_required
 def serve_prescription_scanner():
-    return render_template("user/prescription_scanner.html")
+    return render_template("user/prescription_scanner_main.html")
 
 @app.route('/prescription-clean')
+@login_required
 def serve_prescription_clean():
     return render_template("user/prescription_clean.html")
+
+@app.route('/my-kit')
+@login_required
+def serve_my_kit():
+    """Serve the kit management page"""
+    return render_template("user/kit.html")
+
+@app.route('/schedule')
+@login_required
+def schedule():
+    return render_template("user/schedule.html")
 
 # =====================================================================
 # --- LOGIN API ---
 # =====================================================================
 
-@app.route('/api/login', methods=['POST'])
-def api_login():
-    """Handle user login and store in JSON"""
+@app.route('/api/register', methods=['POST'])
+def api_register():
+    """Handle user registration and store in JSON"""
     try:
         data = request.get_json()
         username = data.get('username')
-        email = data.get('email')
         phone = data.get('phone')
+        email = data.get('email', '')
         age = data.get('age')
         
-        if not all([username, email, phone, age]):
-            return jsonify({"success": False, "message": "Missing required fields"}), 400
+        if not username or not phone:
+            return jsonify({"success": False, "message": "Name and phone are required"}), 400
         
         # Convert phone to +91 format
         phone = format_phone_number(phone) or phone
-        
-        # Store in session
-        session['user_id'] = user_id if 'user_id' in locals() else None
-        session['phone'] = phone
-        session['email'] = email
-        session['username'] = username
         
         # Load existing login data
         login_data = load_json_file(LOGIN_FILE)
         if 'users' not in login_data:
             login_data = {"users": [], "nextId": 1}
         
-        # Check if user already exists (by email)
+        # Check if user already exists (by phone)
         existing_user = None
         for user in login_data['users']:
-            if user.get('email') == email:
+            if user.get('phone') == phone:
                 existing_user = user
                 break
         
         if existing_user:
             # Update existing user
             existing_user['username'] = username
-            existing_user['phone'] = phone
-            existing_user['age'] = age
-            existing_user['loginTime'] = datetime.utcnow().isoformat() + 'Z'
+            existing_user['email'] = email
+            existing_user['age'] = int(age) if age else None
+            existing_user['registerTime'] = datetime.utcnow().isoformat() + 'Z'
             existing_user['timestamp'] = int(datetime.utcnow().timestamp() * 1000)
             user_id = existing_user['id']
-            session['user_id'] = user_id
             is_new = False
         else:
             # Create new user
@@ -946,17 +1068,24 @@ def api_login():
                 "username": username,
                 "email": email,
                 "phone": phone,
-                "age": int(age),
+                "age": int(age) if age else None,
                 "loginTime": datetime.utcnow().isoformat() + 'Z',
+                "registerTime": datetime.utcnow().isoformat() + 'Z',
                 "timestamp": int(datetime.utcnow().timestamp() * 1000)
             }
             login_data['users'].append(new_user)
             login_data['nextId'] = user_id + 1
-            session['user_id'] = user_id
+            user_id = new_user['id']
             is_new = True
         
         # Save to file
         if save_json_file(LOGIN_FILE, login_data):
+            # Also store in session
+            session['user_id'] = user_id
+            session['phone'] = phone
+            session['email'] = email
+            session['username'] = username
+            
             return jsonify({
                 "success": True,
                 "userId": user_id,
@@ -966,6 +1095,86 @@ def api_login():
                     "email": email,
                     "phone": phone,
                     "age": age
+                },
+                "isNewUser": is_new
+            })
+        else:
+            return jsonify({"success": False, "message": "Failed to save user data"}), 500
+            
+    except Exception as e:
+        print(f"Error in register API: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+@app.route('/api/login', methods=['POST'])
+def api_login():
+    """Handle user login - phone only, auto-register if new"""
+    try:
+        data = request.get_json()
+        phone = data.get('phone')
+        
+        if not phone:
+            return jsonify({"success": False, "message": "Phone number is required"}), 400
+        
+        # Convert phone to +91 format
+        phone = format_phone_number(phone) or phone
+        
+        # Load existing login data
+        login_data = load_json_file(LOGIN_FILE)
+        if 'users' not in login_data:
+            login_data = {"users": [], "nextId": 1}
+        
+        # Check if user already exists (by phone)
+        existing_user = None
+        for user in login_data['users']:
+            if user.get('phone') == phone:
+                existing_user = user
+                break
+        
+        if existing_user:
+            # Update login time for existing user
+            existing_user['loginTime'] = datetime.utcnow().isoformat() + 'Z'
+            existing_user['timestamp'] = int(datetime.utcnow().timestamp() * 1000)
+            user_id = existing_user['id']
+            username = existing_user.get('username', 'User')
+            email = existing_user.get('email', '')
+            age = existing_user.get('age')
+            is_new = False
+        else:
+            # Auto-register new user with just phone
+            user_id = login_data.get('nextId', 1)
+            username = 'User'
+            new_user = {
+                "id": user_id,
+                "username": username,
+                "email": "",
+                "phone": phone,
+                "age": None,
+                "loginTime": datetime.utcnow().isoformat() + 'Z',
+                "registerTime": datetime.utcnow().isoformat() + 'Z',
+                "timestamp": int(datetime.utcnow().timestamp() * 1000)
+            }
+            login_data['users'].append(new_user)
+            login_data['nextId'] = user_id + 1
+            user_id = new_user['id']
+            is_new = True
+        
+        # Store in session
+        session['user_id'] = user_id
+        session['phone'] = phone
+        session['email'] = email if 'email' in locals() else ''
+        session['username'] = username if 'username' in locals() else 'User'
+        
+        # Save to file
+        if save_json_file(LOGIN_FILE, login_data):
+            return jsonify({
+                "success": True,
+                "userId": user_id,
+                "user": {
+                    "id": user_id,
+                    "username": username if 'username' in locals() else 'User',
+                    "email": email if 'email' in locals() else '',
+                    "phone": phone,
+                    "age": age if 'age' in locals() else None
                 },
                 "isNewUser": is_new
             })
@@ -1025,55 +1234,42 @@ def api_medicine_kits():
     try:
         if request.method == 'GET':
             user_id = request.args.get('userId', '1')
-            kits_data = load_json_file(KITS_FILE)
-            user_kits = kits_data.get('users', {}).get(str(user_id), {})
+            # Use SQLite database
+            kits = database.get_kits_by_user(int(user_id))
             return jsonify({
                 "success": True,
-                "kits": user_kits.get('kits', []),
+                "kits": kits,
                 "userId": user_id
             })
         
         elif request.method == 'POST':
             data = request.get_json()
-            user_id = str(data.get('userId', '1'))
+            user_id = int(data.get('userId', '1'))
             
-            kits_data = load_json_file(KITS_FILE)
-            if 'users' not in kits_data:
-                kits_data = {"users": {}}
+            # Get username
+            user = database.get_user_by_id(user_id)
+            username = user['username'] if user else f'User {user_id}'
             
-            if user_id not in kits_data['users']:
-                kits_data['users'][user_id] = {
-                    "userId": user_id,
-                    "username": data.get('username', f'User {user_id}'),
-                    "kits": [],
-                    "nextKitId": 1
-                }
+            # Create kit in database
+            kit_id = database.create_kit(
+                user_id=user_id,
+                username=username,
+                kit_type=data.get('kitType', 'custom'),
+                kit_name=data.get('kitName', 'Custom Kit'),
+                quantity=data.get('quantity', 1),
+                details=data.get('details', ''),
+                request_date=data.get('requestDate', datetime.now().strftime('%Y-%m-%d')),
+                delivery_date=data.get('deliveryDate', (datetime.now() + timedelta(days=2)).strftime('%Y-%m-%d')),
+                notes=data.get('notes', '')
+            )
             
-            user_data = kits_data['users'][user_id]
-            kit_id = user_data.get('nextKitId', 1)
+            # Get the created kit
+            new_kit = database.get_kit_by_id(kit_id)
             
-            new_kit = {
-                "id": kit_id,
-                "kitType": data.get('kitType', 'custom'),
-                "kitName": data.get('kitName', 'Custom Kit'),
-                "quantity": data.get('quantity', 1),
-                "details": data.get('details', ''),
-                "status": "requested",
-                "requestDate": data.get('requestDate', datetime.now().strftime('%Y-%m-%d')),
-                "deliveryDate": data.get('deliveryDate', (datetime.now() + timedelta(days=2)).strftime('%Y-%m-%d')),
-                "notes": data.get('notes', ''),
-                "createdAt": datetime.utcnow().isoformat() + 'Z'
-            }
+            return jsonify({"success": True, "kit": new_kit, "userId": user_id})
             
-            user_data['kits'].append(new_kit)
-            user_data['nextKitId'] = kit_id + 1
-            
-            if save_json_file(KITS_FILE, kits_data):
-                return jsonify({"success": True, "kit": new_kit, "userId": user_id})
-            else:
-                return jsonify({"success": False, "message": "Failed to save kit"}), 500
-                
     except Exception as e:
+        return jsonify({"success": False, "message": str(e)}), 500
         print(f"Error in medicine kits API: {e}")
         return jsonify({"success": False, "message": str(e)}), 500
 
@@ -1087,13 +1283,13 @@ def api_medicine_schedules():
     try:
         if request.method == 'GET':
             user_id = request.args.get('userId', '1')
-            schedules_data = load_json_file(SCHEDULES_FILE)
-            user_schedules = schedules_data.get('users', {}).get(str(user_id), {})
+            # Use SQLite database
+            schedules = database.get_schedules_by_user(int(user_id))
             
             # Return schedule data with common medicines and frequency options
             return jsonify({
                 "success": True,
-                "schedules": user_schedules.get('schedules', []),
+                "schedules": schedules,
                 "userId": user_id,
                 "commonMedicines": ["Paracetamol", "Ibuprofen", "Amoxicillin", "Cetirizine", "Omeprazole"],
                 "frequencyOptions": ["Daily", "Weekly", "Monthly", "Yearly"]
@@ -1101,41 +1297,29 @@ def api_medicine_schedules():
         
         elif request.method == 'POST':
             data = request.get_json()
-            user_id = str(data.get('userId', '1'))
+            user_id = int(data.get('userId', '1'))
             
-            schedules_data = load_json_file(SCHEDULES_FILE)
-            if 'users' not in schedules_data:
-                schedules_data = {"users": {}}
+            # Get username
+            user = database.get_user_by_id(user_id)
+            username = user['username'] if user else f'User {user_id}'
             
-            if user_id not in schedules_data['users']:
-                schedules_data['users'][user_id] = {
-                    "userId": user_id,
-                    "schedules": [],
-                    "nextScheduleId": 1
-                }
+            # Create schedule in database
+            schedule_id = database.create_schedule(
+                user_id=user_id,
+                username=username,
+                patient_name=data.get('patientName', ''),
+                medicine=data.get('medicine', ''),
+                delivery_date=data.get('deliveryDate', ''),
+                frequency=data.get('frequency', 'Daily'),
+                duration=data.get('duration', 30),
+                notes=data.get('notes', '')
+            )
             
-            user_data = schedules_data['users'][user_id]
-            schedule_id = user_data.get('nextScheduleId', 1)
+            # Get the created schedule
+            new_schedule = database.get_schedule_by_id(schedule_id)
             
-            new_schedule = {
-                "id": schedule_id,
-                "patientName": data.get('patientName', ''),
-                "medicine": data.get('medicine', ''),
-                "deliveryDate": data.get('deliveryDate', ''),
-                "frequency": data.get('frequency', 'Daily'),
-                "duration": data.get('duration', 30),
-                "notes": data.get('notes', ''),
-                "createdAt": datetime.utcnow().isoformat() + 'Z'
-            }
+            return jsonify({"success": True, "schedule": new_schedule, "userId": user_id})
             
-            user_data['schedules'].append(new_schedule)
-            user_data['nextScheduleId'] = schedule_id + 1
-            
-            if save_json_file(SCHEDULES_FILE, schedules_data):
-                return jsonify({"success": True, "schedule": new_schedule, "userId": user_id})
-            else:
-                return jsonify({"success": False, "message": "Failed to save schedule"}), 500
-                
     except Exception as e:
         print(f"Error in medicine schedules API: {e}")
         return jsonify({"success": False, "message": str(e)}), 500
@@ -1150,70 +1334,154 @@ def api_medicine_orders():
     try:
         if request.method == 'GET':
             user_id = request.args.get('userId', '1')
-            orders_data = load_json_file(ORDERS_FILE)
-            user_orders = orders_data.get('users', {}).get(str(user_id), {})
+            # Use SQLite database
+            orders = database.get_orders_by_user(int(user_id))
             return jsonify({
                 "success": True,
-                "orders": user_orders.get('orders', []),
+                "orders": orders,
                 "userId": user_id
             })
         
         elif request.method == 'POST':
             data = request.get_json()
-            user_id = str(data.get('userId', '1'))
+            user_id = int(data.get('userId', '1'))
             
-            orders_data = load_json_file(ORDERS_FILE)
-            if 'users' not in orders_data:
-                orders_data = {"users": {}}
+            # Get username
+            user = database.get_user_by_id(user_id)
+            username = user['username'] if user else f'User {user_id}'
             
-            if user_id not in orders_data['users']:
-                orders_data['users'][user_id] = {
-                    "userId": user_id,
-                    "orders": [],
-                    "nextOrderNumber": 1
-                }
+            # Create order in database
+            order_id, order_number = database.create_order(
+                user_id=user_id,
+                username=username,
+                patient_name=data.get('patientName', ''),
+                order_date=data.get('orderDate', datetime.now().strftime('%Y-%m-%d')),
+                delivery_date=data.get('deliveryDate', (datetime.now() + timedelta(days=2)).strftime('%Y-%m-%d')),
+                status='Pending',
+                payment_status='pending',
+                delivery_address=data.get('deliveryAddress', ''),
+                phone_number=data.get('phoneNumber', ''),
+                notes=data.get('notes', ''),
+                medicines=data.get('medicines', [])
+            )
             
-            user_data = orders_data['users'][user_id]
-            order_num = user_data.get('nextOrderNumber', 1)
-            order_number = f"ORD-{order_num:03d}"
+            # Get the created order
+            new_order = database.get_order_by_number(order_number)
             
-            new_order = {
-                "orderNumber": order_number,
-                "patientName": data.get('patientName', ''),
-                "medicines": data.get('medicines', []),
-                "orderDate": data.get('orderDate', datetime.now().strftime('%Y-%m-%d')),
-                "deliveryDate": data.get('deliveryDate', (datetime.now() + timedelta(days=2)).strftime('%Y-%m-%d')),
-                "deliveryAddress": data.get('deliveryAddress', ''),
-                "phoneNumber": data.get('phoneNumber', ''),
-                "status": "Pending",
-                "notes": data.get('notes', ''),
-                "createdAt": datetime.utcnow().isoformat() + 'Z'
-            }
+            # Send SMS and WhatsApp notifications after successful order
+            notification_result = send_order_notifications(str(user_id), new_order)
             
-            user_data['orders'].append(new_order)
-            user_data['nextOrderNumber'] = order_num + 1
-            
-            if save_json_file(ORDERS_FILE, orders_data):
-                # Send SMS and WhatsApp notifications after successful order
-                notification_result = send_order_notifications(user_id, new_order)
-                
-                # Log notification status (but don't fail the order if notifications fail)
-                if notification_result['sms_sent']:
-                    print(f"Order {order_number}: SMS notification sent")
-                else:
-                    print(f"Order {order_number}: SMS notification failed - {notification_result.get('errors', [])}")
-                
-                if notification_result['whatsapp_sent']:
-                    print(f"Order {order_number}: WhatsApp notification sent")
-                else:
-                    print(f"Order {order_number}: WhatsApp notification failed - {notification_result.get('errors', [])}")
-                
-                return jsonify({"success": True, "order": new_order, "userId": user_id})
+            # Log notification status (but don't fail the order if notifications fail)
+            if notification_result['sms_sent']:
+                print(f"Order {order_number}: SMS notification sent")
             else:
-                return jsonify({"success": False, "message": "Failed to save order"}), 500
-                
+                print(f"Order {order_number}: SMS notification failed - {notification_result.get('errors', [])}")
+            
+            if notification_result['whatsapp_sent']:
+                print(f"Order {order_number}: WhatsApp notification sent")
+            else:
+                print(f"Order {order_number}: WhatsApp notification failed - {notification_result.get('errors', [])}")
+            
+            return jsonify({"success": True, "order": new_order, "userId": user_id})
+            
     except Exception as e:
         print(f"Error in medicine orders API: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+# =====================================================================
+# --- PRESCRIPTION SCANNING API ---
+# =====================================================================
+
+@app.route('/api/prescriptions', methods=['GET', 'POST'])
+def api_prescriptions():
+    """Get or create prescriptions"""
+    try:
+        # Check if user is logged in
+        if 'user_id' not in session:
+            return jsonify({"success": False, "message": "Please login first"}), 401
+        
+        user_id = session.get('user_id')
+        
+        if request.method == 'GET':
+            # Get all prescriptions for the user
+            from models import Prescription
+            
+            prescriptions = Prescription.query.filter_by(user_id=user_id).order_by(
+                Prescription.created_at.desc()
+            ).all()
+            
+            return jsonify({
+                "success": True,
+                "prescriptions": [p.to_dict() for p in prescriptions],
+                "count": len(prescriptions)
+            })
+        
+        elif request.method == 'POST':
+            # Create new prescription
+            from models import Prescription, db
+            import json
+            
+            data = request.get_json()
+            
+            # Validate required fields
+            medicines = data.get('medicines', [])
+            if not medicines:
+                return jsonify({
+                    "success": False, 
+                    "message": "No medicines provided"
+                }), 400
+            
+            # Create prescription record
+            prescription = Prescription(
+                user_id=user_id,
+                medicines_json=json.dumps(medicines),
+                ocr_confidence=data.get('ocr_confidence'),
+                notes=data.get('notes', ''),
+                status='pending'
+            )
+            
+            db.session.add(prescription)
+            db.session.commit()
+            
+            return jsonify({
+                "success": True,
+                "prescription": prescription.to_dict(),
+                "prescription_id": prescription.id
+            }), 201
+        
+    except Exception as e:
+        print(f"Error in prescriptions API: {e}")
+        return jsonify({"success": False, "message": str(e)}), 500
+
+
+@app.route('/api/prescriptions/<int:prescription_id>', methods=['GET'])
+def api_prescription_detail(prescription_id):
+    """Get a specific prescription"""
+    try:
+        if 'user_id' not in session:
+            return jsonify({"success": False, "message": "Please login first"}), 401
+        
+        from models import Prescription
+        
+        user_id = session.get('user_id')
+        prescription = Prescription.query.filter_by(
+            id=prescription_id,
+            user_id=user_id
+        ).first()
+        
+        if not prescription:
+            return jsonify({
+                "success": False,
+                "message": "Prescription not found"
+            }), 404
+        
+        return jsonify({
+            "success": True,
+            "prescription": prescription.to_dict()
+        })
+        
+    except Exception as e:
+        print(f"Error in prescription detail: {e}")
         return jsonify({"success": False, "message": str(e)}), 500
 
 # =====================================================================
@@ -1262,24 +1530,25 @@ def api_place_order():
         conn = get_db_connection()
         cursor = conn.cursor()
         
-        # Insert order
+        # Insert order into medicine_orders table
         cursor.execute('''
-            INSERT INTO orders (order_id, user_id, user_name, user_email, user_phone, 
-                             total_amount, status, delivery_address, payment_method, 
-                             order_date, delivery_date, notes)
+            INSERT INTO medicine_orders (user_id, username, order_number, patient_name,
+                             order_date, delivery_date, status, payment_status,
+                             delivery_address, phone_number, notes, created_at)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        ''', (order_id, user_id, user_name, user_email, user_phone, total_amount, 
-              'Pending', delivery_address, payment_method, order_date, delivery_date, notes))
+        ''', (user_id, user_name, order_id, user_name, order_date, delivery_date,
+              'pending', 'pending', delivery_address, user_phone, notes, datetime.now()))
+        
+        # Get the order ID from the database
+        order_db_id = cursor.lastrowid
         
         # Insert order items
         for item in cart:
             cursor.execute('''
-                INSERT INTO order_items (order_id, product_id, product_name, price, 
-                                        quantity, subtotal, category)
-                VALUES (?, ?, ?, ?, ?, ?, ?)
-            ''', (order_id, item.get('product_id'), item.get('product_name'),
-                  item.get('price'), item.get('quantity'), item.get('subtotal'),
-                  item.get('category', 'main')))
+                INSERT INTO order_items (order_id, name, price, quantity, subtotal)
+                VALUES (?, ?, ?, ?, ?)
+            ''', (order_db_id, item.get('product_name'), item.get('price'),
+                  item.get('quantity'), item.get('subtotal')))
         
         conn.commit()
         conn.close()
@@ -1332,9 +1601,9 @@ def api_get_orders():
         conn = get_db_connection()
         cursor = conn.cursor()
         
-        # Get orders
+        # Get orders from medicine_orders table
         cursor.execute('''
-            SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC
+            SELECT * FROM medicine_orders WHERE user_id = ? ORDER BY created_at DESC
         ''', (user_id,))
         orders = cursor.fetchall()
         
@@ -1343,18 +1612,18 @@ def api_get_orders():
         for order in orders:
             cursor.execute('''
                 SELECT * FROM order_items WHERE order_id = ?
-            ''', (order['order_id'],))
+            ''', (order['id'],))
             items = cursor.fetchall()
             
             order_dict = {
-                'order_id': order['order_id'],
-                'user_name': order['user_name'],
-                'user_email': order['user_email'],
-                'user_phone': order['user_phone'],
-                'total_amount': order['total_amount'],
+                'order_id': order['order_number'],
+                'user_name': order['username'],
+                'user_email': '',
+                'user_phone': order['phone_number'],
+                'total_amount': sum(item['subtotal'] for item in items),
                 'status': order['status'],
                 'delivery_address': order['delivery_address'],
-                'payment_method': order['payment_method'],
+                'payment_method': '',
                 'order_date': order['order_date'],
                 'delivery_date': order['delivery_date'],
                 'notes': order['notes'],
@@ -1458,8 +1727,8 @@ def api_medicines_list():
 def api_cities_list():
     """Get list of all cities"""
     try:
-        availability_data = load_json_file(AVAILABILITY_FILE)
-        cities = availability_data.get('cities', [])
+        # Use SQLite database
+        cities = database.get_all_cities()
         return jsonify([{"name": c.get('name'), "state": c.get('state')} for c in cities])
     except Exception as e:
         print(f"Error in cities list API: {e}")

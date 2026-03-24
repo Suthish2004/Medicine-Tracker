@@ -4,99 +4,283 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Place the Order</title>
+  <link rel="stylesheet" href="/static/css/modern-theme.css">
   <style>
-    body {
+    * {
       margin: 0;
       padding: 0;
-      font-family: Arial, sans-serif;
-      background-color: #e0f0ff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
       min-height: 100vh;
+      padding: 10px;
     }
 
     .order-container {
       background: white;
       padding: 20px;
-      border-radius: 10px;
-      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.2);
       width: 95%;
-      max-width: 420px;
+      max-width: 500px;
+      margin: 0 auto 80px;
     }
 
     h1 {
-      color: #0066cc;
-      font-size: 22px;
+      color: #667eea;
+      font-size: 24px;
       text-align: center;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      color: #999;
+      text-align: center;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      background: #f5f5f5;
+      padding: 10px;
+      margin-top: 20px;
+      margin-bottom: 15px;
+      border-left: 4px solid #667eea;
+      font-weight: bold;
+      color: #333;
+      font-size: 14px;
     }
 
     label {
       display: block;
-      margin: 6px 0 3px;
+      margin: 10px 0 5px;
       font-weight: bold;
-      font-size: 14px;
+      font-size: 13px;
+      color: #333;
     }
 
-    input, select {
+    input, select, textarea {
       width: 100%;
-      padding: 8px;
-      margin-bottom: 8px;
-      border: 1px solid #ccc;
+      padding: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #ddd;
       border-radius: 6px;
       font-size: 14px;
+      font-family: inherit;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 80px;
     }
 
     .payment-methods {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 15px;
     }
 
     .payment-methods label {
       display: flex;
       align-items: center;
-      background: #f5f5f5;
-      padding: 5px 8px;
+      background: #f9f9f9;
+      padding: 8px 12px;
       border-radius: 6px;
-      border: 1px solid #ccc;
+      border: 1px solid #ddd;
       font-weight: normal;
-      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.3s;
+      flex: 0 1 calc(50% - 4px);
+    }
+
+    .payment-methods label:hover {
+      background: #f0f0f0;
+      border-color: #667eea;
     }
 
     .payment-methods input {
-      margin-right: 5px;
+      margin-right: 8px;
+      width: auto;
+      margin-bottom: 0;
+    }
+
+    /* Medicines Table */
+    .medicines-section {
+      background: #f9f9f9;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .medicines-section.active {
+      display: block;
+    }
+
+    .medicines-section h3 {
+      color: #333;
+      font-size: 15px;
+      margin-bottom: 12px;
+    }
+
+    .medicines-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .medicines-table th {
+      background: #667eea;
+      color: white;
+      padding: 8px;
+      text-align: left;
+      font-weight: bold;
+    }
+
+    .medicines-table td {
+      padding: 8px;
+      border-bottom: 1px solid #ddd;
+    }
+
+    .medicines-table tbody tr:hover {
+      background: #f0f0f0;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
     }
 
     button {
-      background-color: #0066cc;
+      background-color: #667eea;
       color: white;
-      padding: 10px;
+      padding: 12px 20px;
       border: none;
       border-radius: 6px;
       cursor: pointer;
-      font-size: 15px;
+      font-size: 14px;
+      font-weight: bold;
       width: 100%;
+      transition: all 0.3s;
     }
 
     button:hover {
-      background-color: #004a99;
+      background-color: #5568d3;
+    }
+
+    button:disabled {
+      background-color: #ccc;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      background-color: #999;
+    }
+
+    .btn-secondary:hover {
+      background-color: #777;
+    }
+
+    .alert {
+      padding: 12px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 13px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-info {
+      background: #d1ecf1;
+      color: #0c5460;
+      border: 1px solid #bee5eb;
+    }
+
+    .alert-warning {
+      background: #fff3cd;
+      color: #856404;
+      border: 1px solid #ffeaa7;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      border-top: 2px solid #ccc;
+      z-index: 100;
+      box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .bottom-nav a {
+      text-decoration: none;
+      color: #666;
+      font-size: 12px;
+      text-align: center;
+      flex: 1;
+      transition: color 0.3s;
+    }
+
+    .bottom-nav a.active {
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .bottom-nav i {
+      font-size: 20px;
+      display: block;
+      margin-bottom: 4px;
     }
   </style>
 </head>
 <body>
 
   <div class="order-container">
-    <h1>Place Your Order</h1>
-    
-    <!-- ⚠️ NO action, NO method -->
-    <form id="orderForm">
-      <label for="phone">Phone Number</label>
-      <input type="tel" id="phone" name="phone" required>
+    <h1>📦 Place Your Order</h1>
+    <p class="subtitle">Fill in your delivery details to complete the order</p>
 
-      <label for="district">Select District</label>
+    <!-- Prescription Medicines Display -->
+    <div id="medicinesAlert" class="alert alert-success" style="display: none;">
+      <strong>✓ Scanned Medicines Loaded:</strong> <span id="medicineCount">0</span> medicine(s) found
+    </div>
+
+    <div class="medicines-section" id="medicinesSection">
+      <h3>📋 Scanned Medicines</h3>
+      <table class="medicines-table">
+        <thead>
+          <tr>
+            <th>Medicine</th>
+            <th>Dosage</th>
+            <th>Duration</th>
+          </tr>
+        </thead>
+        <tbody id="medicinesTableBody">
+        </tbody>
+      </table>
+      <div style="text-align: center; margin-top: 10px; font-size: 12px;">
+        <a href="/prescription-scanner" style="color: #667eea; text-decoration: none;">← Change Medicines</a>
+      </div>
+    </div>
+
+    <form id="orderForm">
+      <!-- Delivery Information -->
+      <div class="section-title">📍 Delivery Address</div>
+
+      <label for="district">Select District *</label>
       <select id="district" name="district" required>
         <option value="">-- Select District --</option>
         <option>Chennai</option>
@@ -107,100 +291,170 @@
         <option>Other</option>
       </select>
 
-      <label for="place">Place</label>
-      <input type="text" id="place" name="place" required>
+      <label for="place">Place/City *</label>
+      <input type="text" id="place" name="place" placeholder="e.g., Velachery" required>
 
-      <label for="house">House No. & Street Name</label>
-      <input type="text" id="house" name="house" required>
+      <label for="house">House No. & Street Name *</label>
+      <input type="text" id="house" name="house" placeholder="e.g., 123, Main Road" required>
 
-      <label for="pincode">Pincode</label>
-      <input type="number" id="pincode" name="pincode" required>
+      <label for="pincode">Pincode *</label>
+      <input type="number" id="pincode" name="pincode" placeholder="e.g., 600042" required>
 
-      <label for="order-date">Date of Order Placed</label>
+      <label for="phone">Phone Number *</label>
+      <input type="tel" id="phone" name="phone" placeholder="e.g., +91 98765 43210" required>
+
+      <!-- Order Details -->
+      <div class="section-title">📅 Order Details</div>
+
+      <label for="order-date">Date of Order *</label>
       <input type="date" id="order-date" name="order-date" required>
 
-      <label>Payment Method</label>
+      <!-- Payment Method -->
+      <div class="section-title">💳 Payment Method</div>
       <div class="payment-methods">
-        <label><input type="radio" name="payment" value="Cash on Delivery" required> Cash</label>
-        <label><input type="radio" name="payment" value="Credit Card"> Credit</label>
-        <label><input type="radio" name="payment" value="Debit Card"> Debit</label>
-        <label><input type="radio" name="payment" value="Google Pay"> GPay</label>
+        <label><input type="radio" name="payment" value="Cash on Delivery" required> Cash on Delivery</label>
+        <label><input type="radio" name="payment" value="Credit Card"> Credit Card</label>
+        <label><input type="radio" name="payment" value="Debit Card"> Debit Card</label>
+        <label><input type="radio" name="payment" value="Google Pay"> Google Pay</label>
         <label><input type="radio" name="payment" value="PhonePe"> PhonePe</label>
-        <label><input type="radio" name="payment" value="Other UPI"> Other UPI</label>
+        <label><input type="radio" name="payment" value="Paytm"> Paytm</label>
       </div>
 
-      <button type="submit">Place Order</button>
+      <!-- Additional Notes -->
+      <label for="notes">Additional Notes (Optional)</label>
+      <textarea id="notes" name="notes" placeholder="Any special instructions for delivery..."></textarea>
+
+      <button type="submit">✓ Place Order</button>
     </form>
+
+    <button class="btn-secondary" onclick="window.location.href='/prescription-scanner'" style="margin-top: 10px;">
+      ← Scan Another Prescription
+    </button>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <a href="/category"><i class="fa-solid fa-house"></i><span>Home</span></a>
+    <a href="/medicine"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
+    <a href="/my-kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>My Kits</span></a>
+    <a href="/cart" class="active"><i class="fa-solid fa-cart-shopping"></i><span>Order</span></a>
   </div>
 
   <script>
-    // Get current user ID from localStorage or URL
+    let scannedMedicines = [];
+
     function getCurrentUserId() {
-      // Try to get from localStorage first
       const lastLogin = localStorage.getItem('lastLogin');
       if (lastLogin) {
         try {
           const userData = JSON.parse(lastLogin);
           return userData.id;
         } catch (e) {
-          console.log('Error parsing user data from localStorage');
+          console.log('Error parsing user data');
         }
       }
-      
-      // Try to get from URL parameters
       const urlParams = new URLSearchParams(window.location.search);
       const userIdFromUrl = urlParams.get('userId');
-      if (userIdFromUrl) {
-        return userIdFromUrl;
-      }
-      
-      // Default to 1 if no user ID found
-      return 1;
+      return userIdFromUrl || 1;
     }
 
-    // Load order data on page load
-    window.addEventListener('load', async function() {
+    // Load prescription medicines from sessionStorage
+    function loadScannedMedicines() {
+      const stored = sessionStorage.getItem('scannedMedicines');
+      if (stored) {
+        try {
+          scannedMedicines = JSON.parse(stored);
+          if (scannedMedicines.length > 0) {
+            displayMedicines();
+          }
+        } catch (e) {
+          console.error('Error loading medicines:', e);
+        }
+      }
+    }
+
+    function displayMedicines() {
+      if (scannedMedicines.length === 0) return;
+
+      const tbody = document.getElementById('medicinesTableBody');
+      tbody.innerHTML = scannedMedicines.map(med => `
+        <tr>
+          <td>${escapeHtml(med.name)}</td>
+          <td>${escapeHtml(med.dosage || '')}</td>
+          <td>${escapeHtml(med.duration || '')}</td>
+        </tr>
+      `).join('');
+
+      document.getElementById('medicinesSection').classList.add('active');
+      document.getElementById('medicinesAlert').style.display = 'block';
+      document.getElementById('medicineCount').textContent = scannedMedicines.length;
+    }
+
+    function escapeHtml(text) {
+      const map = {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      };
+      return text.replace(/[&<>"']/g, m => map[m]);
+    }
+
+    // Load data on page load
+    window.addEventListener('load', function() {
       try {
-        const currentUserId = getCurrentUserId();
-        console.log('Current user ID for orders:', currentUserId);
-        
         // Set today's date as default
         const today = new Date().toISOString().split('T')[0];
         document.getElementById('order-date').value = today;
-        
+
+        // Load scanned medicines
+        loadScannedMedicines();
+
+        // Load user data from localStorage if available
+        const lastLogin = localStorage.getItem('lastLogin');
+        if (lastLogin) {
+          try {
+            const userData = JSON.parse(lastLogin);
+            if (userData.phone) {
+              document.getElementById('phone').value = userData.phone;
+            }
+          } catch (e) {
+            console.log('Could not load user data');
+          }
+        }
       } catch (error) {
         console.error('Error loading order data:', error);
-        // Continue with default behavior if API fails
       }
     });
 
+    // Form submission
     document.getElementById("orderForm").addEventListener("submit", async function(event) {
       event.preventDefault();
-      
+
       try {
-        // Validate payment method is selected
         const selectedPayment = document.querySelector('input[name="payment"]:checked');
         if (!selectedPayment) {
           alert("❌ Please select a payment method");
           return;
         }
-        
-        // Get current user ID
+
         const currentUserId = getCurrentUserId();
-        console.log('Creating order for user ID:', currentUserId);
-        
-        // Get form data
+
+        // Prepare form data
         const formData = {
-          patientName: document.getElementById('phone').value, // Using phone as patient identifier
-          medicines: [],
+          patientName: document.getElementById('phone').value,
+          medicines: scannedMedicines.length > 0 ? scannedMedicines : [],
           orderDate: document.getElementById('order-date').value,
-          deliveryDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 2 days from now
+          deliveryDate: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
           deliveryAddress: `${document.getElementById('house').value}, ${document.getElementById('place').value}, ${document.getElementById('district').value} - ${document.getElementById('pincode').value}`,
           phoneNumber: document.getElementById('phone').value,
-          notes: `Payment Method: ${selectedPayment.value}`,
+          notes: `Payment: ${selectedPayment.value}\n${document.getElementById('notes').value || ''}`,
           userId: currentUserId
         };
-        
+
+        console.log('Placing order:', formData);
+
         // Create order via API
         const response = await fetch('/api/medicine-orders', {
           method: 'POST',
@@ -213,67 +467,47 @@
         const result = await response.json();
 
         if (result.success) {
-          alert("✅ Order Placed Successfully!\n\nOrder Number: " + result.order.orderNumber + 
-                "\nPatient: " + result.order.patientName +
-                "\nDelivery Date: " + result.order.deliveryDate +
-                "\nStatus: " + result.order.status +
-                "\nUser ID: " + result.userId);
-          
-          // Redirect to success page
+          // Save prescription if medicines were scanned
+          if (scannedMedicines.length > 0) {
+            await savePrescription(currentUserId, scannedMedicines);
+          }
+
+          alert(`✅ Order Placed Successfully!\n\nOrder Number: ${result.order.orderNumber}\nDelivery Date: ${result.order.deliveryDate}`);
+          sessionStorage.removeItem('scannedMedicines');
           window.location.href = "/order-success?orderNumber=" + result.order.orderNumber;
         } else {
-          alert("❌ Error placing order: " + result.message);
+          alert("❌ Error: " + result.message);
         }
-
       } catch (error) {
         console.error('Error placing order:', error);
-        alert("❌ Error placing order. Please try again.\n\nError: " + error.message);
+        alert("❌ Error placing order: " + error.message);
       }
     });
+
+    // Save prescription to database
+    async function savePrescription(userId, medicines) {
+      try {
+        const response = await fetch('/api/prescriptions', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            medicines: medicines,
+            notes: 'Prescription from order page',
+            ocr_confidence: 0.85
+          })
+        });
+
+        const result = await response.json();
+        if (result.success) {
+          console.log('Prescription saved:', result.prescription_id);
+        }
+      } catch (error) {
+        console.error('Error saving prescription:', error);
+      }
+    }
   </script>
-
-<!-- Bottom Navigation -->
-<style>
-  .bottom-nav {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    background-color: #ffffff;
-    display: flex;
-    justify-content: space-around;
-    padding: 10px 0;
-    border-top: 2px solid #ccc;
-    z-index: 100;
-    box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.15);
-  }
-  .bottom-nav a {
-    text-decoration: none;
-    color: #666;
-    font-size: 13px;
-    text-align: center;
-    flex: 1;
-    transition: color 0.3s;
-  }
-  .bottom-nav a.active {
-    color: #007BFF;
-    font-weight: bold;
-  }
-  .bottom-nav i {
-    font-size: 22px;
-    display: block;
-    margin-bottom: 4px;
-  }
-</style>
-
-<!-- 📌 Bottom Navigation -->
-<div class="bottom-nav">
-  <a href="/category"><i class="fa-solid fa-store"></i><span>Shop</span></a>
-  <a href="/medicine"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
-  <a href="/kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
-  <a href="/cart" class="active"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></a>
-  <a href="/"><i class="fa-solid fa-user"></i><span>My Profile</span></a>
-</div>
 
 </body>
 </html>

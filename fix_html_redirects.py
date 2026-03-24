@@ -12,7 +12,7 @@ REDIRECT_MAP = {
     '1st.html': '/',
     'shop.html': '/shop',
     'medicine.html': '/medicine',
-    'kit.html': '/kit',
+    'kit.html': '/my-kit',
     'order.html': '/order',
     'order-success.html': '/order-success',
     'siddha.html': '/siddha',
@@ -20,7 +20,7 @@ REDIRECT_MAP = {
     'prescription.html': '/prescription',
     'prescription-scanner.html': '/prescription-scanner',
     'prescription-clean.html': '/prescription-clean',
-    'default.html': '/kit',  # default.html is the kit page
+    'default.html': '/my-kit',  # default.html is the kit page
 }
 
 def fix_file(filepath):

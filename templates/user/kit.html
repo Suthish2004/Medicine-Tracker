@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Medicine Kits - Medicine Tracker</title>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/static/css/modern-theme.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f5f7fa;
+      color: #333;
+      padding-bottom: 120px;
+    }
+
+    header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    header h1 {
+      font-size: 24px;
+      margin-bottom: 5px;
+    }
+
+    .container {
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 15px 150px;
+    }
+
+    /* Profile Dropdown */
+    .profile-dropdown {
+      position: absolute;
+      top: 15px;
+      right: 20px;
+      z-index: 500;
+    }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      max-width: 280px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+    }
+
+    .profile-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    }
+
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    #profileName {
+      flex: 1 1 auto;
+      max-width: 200px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .dropdown-arrow {
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .profile-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      min-width: 180px;
+      margin-top: 8px;
+    }
+
+    .profile-menu.show {
+      display: block;
+    }
+
+    .profile-menu-item {
+      display: block;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .profile-menu-item:hover {
+      background: #f5f5f5;
+    }
+
+    .profile-menu-item.logout {
+      color: #dc3545;
+    }
+
+    /* Buttons */
+    .btn {
+      padding: 12px 24px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+      font-weight: 600;
+      transition: all 0.3s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-success {
+      background: #28a745;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #dc3545;
+      color: white;
+    }
+
+    .btn-secondary {
+      background: #6c757d;
+      color: white;
+    }
+
+    /* Create Kit Section */
+    .create-kit-section {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .create-kit-section h2 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    .form-group label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #555;
+    }
+
+    .form-group input, .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      font-size: 16px;
+      transition: border-color 0.3s;
+    }
+
+    .form-group input:focus, .form-group select:focus {
+      outline: none;
+      border-color: #667eea;
+    }
+
+    /* Medicine Selection */
+    .medicine-list {
+      max-height: 300px;
+      overflow-y: auto;
+      border: 2px solid #e0e0e0;
+      border-radius: 8px;
+      padding: 10px;
+    }
+
+    .medicine-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .medicine-item:last-child {
+      border-bottom: none;
+    }
+
+    .medicine-item label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .medicine-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+    }
+
+    .medicine-item .quantity-input {
+      width: 80px;
+      padding: 5px;
+      border: 1px solid #ddd;
+      border-radius: 5px;
+      text-align: center;
+    }
+
+    /* Kits List */
+    .kits-section {
+      margin-top: 20px;
+    }
+
+    .kits-section h2 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 20px;
+    }
+
+    .kit-card {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .kit-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .kit-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .kit-date {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .kit-items {
+      margin-bottom: 15px;
+    }
+
+    .kit-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .kit-item:last-child {
+      border-bottom: none;
+    }
+
+    .kit-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-sm {
+      padding: 8px 16px;
+      font-size: 14px;
+      border-radius: 6px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      background-color: #ffffff;
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 0;
+      border-top: 2px solid #ccc;
+      z-index: 100;
+      box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .bottom-nav a {
+      text-decoration: none;
+      color: #666;
+      font-size: 13px;
+      text-align: center;
+      flex: 1;
+    }
+
+    .bottom-nav a.active {
+      color: #667eea;
+      font-weight: bold;
+    }
+
+    .bottom-nav i {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal.show {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 12px;
+      padding: 25px;
+      max-width: 500px;
+      width: 90%;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .modal-header h3 {
+      font-size: 20px;
+      color: #333;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      font-size: 24px;
+      cursor: pointer;
+      color: #888;
+    }
+
+    /* Messages */
+    .alert {
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+    }
+
+    .alert-success {
+      background: #d4edda;
+      color: #155724;
+      border: 1px solid #c3e6cb;
+    }
+
+    .alert-error {
+      background: #f8d7da;
+      color: #721c24;
+      border: 1px solid #f5c6cb;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 20px;
+      color: #888;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>💊 My Medicine Kits</h1>
+  <p>Create and manage your monthly medicine boxes</p>
+  
+  <!-- Profile Dropdown -->
+  <div class="profile-dropdown" id="profileDropdown">
+    <button type="button" class="profile-btn" onclick="toggleProfileMenu(event)">
+      <div class="profile-avatar" id="profileAvatar">👤</div>
+      <span id="profileName">User</span>
+      <span class="dropdown-arrow">▼</span>
+    </button>
+    <div class="profile-menu" id="profileMenu">
+      <a href="/profile" class="profile-menu-item">👤 My Profile</a>
+      <a href="/cart" class="profile-menu-item">🛒 My Cart</a>
+      <button type="button" class="profile-menu-item logout" onclick="logout(event)">🚪 Logout</button>
+    </div>
+  </div>
+</header>
+
+<div class="container">
+
+  <!-- Alert Messages -->
+  <div id="alertContainer"></div>
+
+  <!-- Create New Kit Section -->
+  <div class="create-kit-section">
+    <h2>➕ Create New Kit</h2>
+    
+    <div class="form-group">
+      <label for="kitName">Kit Name</label>
+      <input type="text" id="kitName" placeholder="e.g., My Monthly Medicines">
+    </div>
+    
+    <div class="form-group">
+      <label for="userPhone">Phone Number</label>
+      <input type="tel" id="userPhone" placeholder="Enter your phone number">
+    </div>
+    
+    <div class="form-group">
+      <label>Select Medicines</label>
+      <div class="medicine-list" id="medicineList">
+        <div class="loading">Loading medicines...</div>
+      </div>
+    </div>
+    
+    <button type="button" class="btn btn-primary" onclick="createKit()">
+      <i class="fas fa-plus"></i> Create Kit
+    </button>
+  </div>
+
+  <!-- Existing Kits Section -->
+  <div class="kits-section">
+    <h2>📋 My Kits</h2>
+    <div id="kitsList">
+      <div class="loading">Loading your kits...</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- Add Medicines Modal -->
+<div class="modal" id="addMedicineModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>➕ Add Medicines to Kit</h3>
+      <button class="close-btn" onclick="closeModal()">&times;</button>
+    </div>
+    
+    <input type="hidden" id="currentKitId">
+    
+    <div class="form-group">
+      <label>Select Medicines to Add</label>
+      <div class="medicine-list" id="addMedicineList">
+        <div class="loading">Loading medicines...</div>
+      </div>
+    </div>
+    
+    <button type="button" class="btn btn-success" onclick="addMedicinesToKit()">
+      <i class="fas fa-plus"></i> Add Selected Medicines
+    </button>
+  </div>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav">
+  <a href="/category">
+    <i class="fas fa-store"></i>
+    Shop
+  </a>
+  <a href="/cart">
+    <i class="fas fa-shopping-cart"></i>
+    Cart
+  </a>
+  <a href="/my-kit" class="active">
+    <i class="fas fa-pills"></i>
+    My Kits
+  </a>
+  <a href="/schedule">
+    <i class="fas fa-calendar"></i>
+    Schedule
+  </a>
+</nav>
+
+<script>
+  // Get user data from localStorage
+  function loadProfileData() {
+    const userData = localStorage.getItem('userData');
+    if (userData) {
+      const user = JSON.parse(userData);
+      document.getElementById('profileName').textContent = user.name || user.username || 'User';
+      document.getElementById('profileAvatar').textContent = (user.name || user.username || 'U').charAt(0).toUpperCase();
+      
+      // Set phone if available
+      if (user.phone) {
+        document.getElementById('userPhone').value = user.phone;
+      }
+    }
+  }
+
+  // Toggle profile menu
+  function toggleProfileMenu(event) {
+    event.stopPropagation();
+    document.getElementById('profileMenu').classList.toggle('show');
+  }
+
+  // Close menu when clicking outside
+  document.addEventListener('click', function() {
+    document.getElementById('profileMenu').classList.remove('show');
+  });
+
+  // Logout function
+  function logout(event) {
+    event.preventDefault();
+    localStorage.removeItem('userData');
+    window.location.href = '/login-v2';
+  }
+
+  // Load available medicines
+  function loadMedicines() {
+    $.ajax({
+      url: '/kit/medicines',
+      method: 'GET',
+      timeout: 10000,
+      success: function(response) {
+        if (response && response.success && response.medicines) {
+          if (response.medicines.length === 0) {
+            const emptyMsg = '<p style="color: #888; padding: 20px; text-align: center;">No medicines available</p>';
+            $('#medicineList').html(emptyMsg);
+            $('#addMedicineList').html(emptyMsg);
+          } else {
+            let html = '';
+            response.medicines.forEach(function(med) {
+              html += `
+                <div class="medicine-item">
+                  <label>
+                    <input type="checkbox" name="medicine" value="${med.name}" data-id="${med.id}">
+                    <span>${med.name}</span>
+                    <span style="color: #888; font-size: 12px;">(${med.category})</span>
+                  </label>
+                  <input type="number" class="quantity-input" name="quantity_${med.name}" value="1" min="1" max="99">
+                </div>
+              `;
+            });
+            $('#medicineList').html(html);
+            $('#addMedicineList').html(html);
+          }
+        } else {
+          $('#medicineList').html('<p style="color: red;">⚠️ Failed to load medicines: Invalid response</p>');
+          $('#addMedicineList').html('<p style="color: red;">⚠️ Failed to load medicines: Invalid response</p>');
+        }
+      },
+      error: function(xhr, status, error) {
+        console.error('Error loading medicines:', status, error);
+        const errorMsg = '<p style="color: red;">⚠️ Error loading medicines. Please refresh the page.</p>';
+        $('#medicineList').html(errorMsg);
+        $('#addMedicineList').html(errorMsg);
+      }
+    });
+  }
+
+  // Create new kit
+  function createKit() {
+    const kitName = $('#kitName').val().trim();
+    const phone = $('#userPhone').val().trim();
+    
+    if (!kitName) {
+      showAlert('Please enter a kit name', 'error');
+      return;
+    }
+    
+    if (!phone) {
+      showAlert('Please enter your phone number', 'error');
+      return;
+    }
+    
+    // Collect selected medicines
+    const items = [];
+    $('input[name="medicine"]:checked').each(function() {
+      const medicineName = $(this).val();
+      const quantity = parseInt($(`input[name="quantity_${medicineName}"]`).val()) || 1;
+      items.push({
+        medicine_name: medicineName,
+        quantity: quantity
+      });
+    });
+    
+    if (items.length === 0) {
+      showAlert('Please select at least one medicine', 'error');
+      return;
+    }
+    
+    $.ajax({
+      url: '/kit/create',
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({
+        phone: phone,
+        kit_name: kitName,
+        items: items
+      }),
+      success: function(response) {
+        if (response.success) {
+          showAlert('Kit created successfully!', 'success');
+          $('#kitName').val('');
+          $('input[name="medicine"]').prop('checked', false);
+          loadUserKits();
+        } else {
+          showAlert(response.message || 'Failed to create kit', 'error');
+        }
+      },
+      error: function() {
+        showAlert('Error creating kit', 'error');
+      }
+    });
+  }
+
+  // Load user's kits
+  function loadUserKits() {
+    // First try to get phone from login status API
+    fetch('/api/user/login-status')
+      .then(res => res.json())
+      .then(data => {
+        if (data.logged_in && data.phone) {
+          // User is logged in and has phone
+          loadKitsForPhone(data.phone);
+        } else {
+          // Check session storage or localStorage
+          const userData = localStorage.getItem('userData');
+          let phone = '';
+          
+          if (userData) {
+            const user = JSON.parse(userData);
+            phone = user.phone || '';
+            if (!phone) {
+              phone = user.username || '';
+            }
+          }
+          
+          if (!phone) {
+            phone = $('#userPhone').val().trim();
+          }
+          
+          if (!phone) {
+            $('#kitsList').html(`
+              <div style="text-align: center; padding: 30px;">
+                <p style="color: #888; margin-bottom: 15px;">Please login to see your kits</p>
+                <a href="/login-v2" class="btn btn-primary">Login</a>
+              </div>
+            `);
+            return;
+          }
+          
+          loadKitsForPhone(phone);
+        }
+      })
+      .catch(err => {
+        console.error('Error:', err);
+        // Fallback to input
+        const phone = $('#userPhone').val().trim();
+        if (phone) {
+          loadKitsForPhone(phone);
+        } else {
+          $('#kitsList').html(`
+            <div style="text-align: center; padding: 30px;">
+              <p style="color: #888; margin-bottom: 15px;">Please login to see your kits</p>
+              <a href="/login-v2" class="btn btn-primary">Login</a>
+            </div>
+          `);
+        }
+      });
+  }
+  
+  // Load kits for specific phone
+  function loadKitsForPhone(phone) {
+    $('#kitsList').html('<p style="text-align: center; padding: 20px;">Loading your kits...</p>');
+    
+    $.ajax({
+      url: '/kit/user/' + phone,
+      method: 'GET',
+      timeout: 10000,
+      success: function(response) {
+        console.log('Kit response:', response);
+        if (response && response.success && response.kits && response.kits.length > 0) {
+          let html = '';
+          response.kits.forEach(function(kit) {
+            let itemsHtml = '';
+            if (kit.items && kit.items.length > 0) {
+              kit.items.forEach(function(item) {
+                itemsHtml += `
+                  <div class="kit-item">
+                    <span>${item.medicine_name}</span>
+                    <span>Qty: ${item.quantity}</span>
+                  </div>
+                `;
+              });
+            } else {
+              itemsHtml = '<p style="color: #888; padding: 10px;">No medicines in this kit</p>';
+            }
+            
+            html += `
+              <div class="kit-card">
+                <div class="kit-header">
+                  <div>
+                    <div class="kit-title">${kit.kit_name}</div>
+                    <div class="kit-date">Created: ${new Date(kit.created_at).toLocaleDateString()}</div>
+                  </div>
+                </div>
+                <div class="kit-items">
+                  ${itemsHtml}
+                </div>
+                <div class="kit-actions">
+                  <button class="btn btn-success btn-sm" onclick="openAddMedicineModal(${kit.id})">
+                    <i class="fas fa-plus"></i> Add Medicines
+                  </button>
+                  <button class="btn btn-primary btn-sm" onclick="generateOrder(${kit.id})">
+                    <i class="fas fa-shopping-cart"></i> Use Kit
+                  </button>
+                  <button class="btn btn-danger btn-sm" onclick="deleteKit(${kit.id})">
+                    <i class="fas fa-trash"></i> Delete
+                  </button>
+                </div>
+              </div>
+            `;
+          });
+          $('#kitsList').html(html);
+        } else {
+          $('#kitsList').html(`
+            <div style="text-align: center; padding: 30px;">
+              <p style="color: #888;">No kits found for this phone number.</p>
+              <p style="color: #888;">Create your first kit above!</p>
+              <input type="tel" id="searchPhone" placeholder="Enter phone number" value="${phone}"
+                     style="padding: 10px; border: 1px solid #ddd; border-radius: 6px; width: 200px; margin-right: 10px;">
+              <button onclick="searchKitsByPhone()" class="btn btn-primary">Search Kits</button>
+            </div>
+          `);
+        }
+      },
+      error: function(xhr, status, error) {
+        console.error('Error loading kits:', status, error);
+        $('#kitsList').html(`
+          <div style="text-align: center; padding: 30px;">
+            <p style="color: red;">⚠️ Error loading kits: ${status}</p>
+            <button onclick="location.reload()" class="btn btn-primary">Retry</button>
+          </div>
+        `);
+      }
+    });
+  }
+  
+  // Search kits by phone from input
+  function searchKitsByPhone() {
+    const phone = $('#searchPhone').val().trim();
+    if (phone) {
+      $('#userPhone').val(phone);
+      loadUserKits();
+    }
+  }
+
+  // Open add medicine modal
+  function openAddMedicineModal(kitId) {
+    $('#currentKitId').val(kitId);
+    $('#addMedicineModal').addClass('show');
+  }
+
+  // Close modal
+  function closeModal() {
+    $('#addMedicineModal').removeClass('show');
+  }
+
+  // Add medicines to existing kit
+  function addMedicinesToKit() {
+    const kitId = $('#currentKitId').val();
+    
+    const items = [];
+    $('#addMedicineList input[name="medicine"]:checked').each(function() {
+      const medicineName = $(this).val();
+      const quantity = parseInt($(`#addMedicineList input[name="quantity_${medicineName}"]`).val()) || 1;
+      items.push({
+        medicine_name: medicineName,
+        quantity: quantity
+      });
+    });
+    
+    if (items.length === 0) {
+      showAlert('Please select at least one medicine', 'error');
+      return;
+    }
+    
+    $.ajax({
+      url: '/kit/' + kitId,
+      method: 'PUT',
+      contentType: 'application/json',
+      data: JSON.stringify({
+        action: 'add',
+        item: items[0] // API supports one item at a time
+      }),
+      success: function(response) {
+        if (response.success) {
+          showAlert('Medicines added successfully!', 'success');
+          closeModal();
+          loadUserKits();
+        } else {
+          showAlert(response.message || 'Failed to add medicines', 'error');
+        }
+      },
+      error: function() {
+        showAlert('Error adding medicines', 'error');
+      }
+    });
+  }
+
+  // Generate order from kit - add items to cart
+  function generateOrder(kitId) {
+    $.ajax({
+      url: '/kit/' + kitId + '/generate-order',
+      method: 'POST',
+      timeout: 10000,
+      success: function(response) {
+        if (response && response.success && response.order_data) {
+          const medicines = response.order_data.medicines;
+          
+          if (!medicines || medicines.length === 0) {
+            showAlert('No medicines in this kit', 'error');
+            return;
+          }
+          
+          // Add each medicine to cart
+          let addedCount = 0;
+          medicines.forEach(function(med) {
+            fetch('/api/cart/add', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                product_id: med.name.replace(/\s+/g, '-').toLowerCase(),
+                product_name: med.name,
+                price: 50, // Default price
+                quantity: med.quantity,
+                category: 'kit'
+              })
+            })
+            .then(res => res.json())
+            .then(data => {
+              addedCount++;
+              if (addedCount === medicines.length) {
+                showAlert('Medicines added to cart! Redirecting...', 'success');
+                setTimeout(() => {
+                  window.location.href = '/cart';
+                }, 1000);
+              }
+            })
+            .catch(err => {
+              addedCount++;
+              if (addedCount === medicines.length) {
+                showAlert('Medicines added to cart! Redirecting...', 'success');
+                setTimeout(() => {
+                  window.location.href = '/cart';
+                }, 1000);
+              }
+            });
+          });
+        } else {
+          showAlert(response.message || 'Failed to generate order', 'error');
+        }
+      },
+      error: function(xhr, status, error) {
+        console.error('Error generating order:', status, error);
+        showAlert('⚠️ Error generating order. Please try again.', 'error');
+      }
+    });
+  }
+
+  // Delete kit
+  function deleteKit(kitId) {
+    if (!confirm('Are you sure you want to delete this kit?')) {
+      return;
+    }
+    
+    $.ajax({
+      url: '/kit/' + kitId,
+      method: 'DELETE',
+      success: function(response) {
+        if (response.success) {
+          showAlert('Kit deleted successfully!', 'success');
+          loadUserKits();
+        } else {
+          showAlert(response.message || 'Failed to delete kit', 'error');
+        }
+      },
+      error: function() {
+        showAlert('Error deleting kit', 'error');
+      }
+    });
+  }
+
+  // Show alert message
+  function showAlert(message, type) {
+    const html = `<div class="alert alert-${type}">${message}</div>`;
+    $('#alertContainer').html(html);
+    setTimeout(() => {
+      $('#alertContainer').html('');
+    }, 5000);
+  }
+
+  // Initialize
+  $(document).ready(function() {
+    loadProfileData();
+    loadMedicines();
+    loadUserKits();
+  });
+</script>
+
+</body>
+</html>

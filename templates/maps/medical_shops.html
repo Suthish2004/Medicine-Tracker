@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Nearby Medical Shops - Medicine Tracker</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyCsOr0Mu0NAfJk5F_la3GWmpQi-PaIMObw&libraries=places"></script>
     <style>
         * {
             margin: 0;
@@ -53,6 +54,133 @@
             align-items: center;
             flex-wrap: wrap;
             gap: 10px;
+        }
+        
+        /* ===== PROFILE DROPDOWN (Facebook Style) ===== */
+        .profile-dropdown {
+            position: relative;
+            display: inline-block;
+            vertical-align: middle;
+            z-index: 1000;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            max-width: 220px;
+            white-space: nowrap;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .profile-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .dropdown-arrow {
+            font-size: 10px;
+            transition: transform 0.3s;
+        }
+
+        #profileName {
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+        }
+
+        .profile-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            min-width: 200px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .profile-menu.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-menu-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .profile-menu-header .name {
+            font-weight: bold;
+            display: block;
+            font-size: 16px;
+        }
+
+        .profile-menu-header .email {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .profile-menu-item {
+            display: block;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .profile-menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .profile-menu-item.logout {
+            color: #dc3545;
+        }
+
+        .profile-menu-item.logout:hover {
+            background: #fff5f5;
+        }
+
+        .profile-dropdown.open .dropdown-arrow {
+            transform: rotate(180deg);
         }
         
         .nav-links {
@@ -322,15 +450,26 @@
             <h1><i class="fas fa-store-alt"></i> Nearby Medical Shops</h1>
             <p>Find pharmacies and medical stores near you</p>
         </div>
-        
+    
         <div class="nav-bar">
             <div class="nav-links">
-                <a href="/health/"><i class="fas fa-home"></i> Home</a>
-                <a href="/medicine/"><i class="fas fa-pills"></i> Medicine Encyclopedia</a>
-                <a href="/health/how-to-use"><i class="fas fa-book-medical"></i> Usage Guide</a>
-                <a href="/maps/hospitals"><i class="fas fa-hospital"></i> Nearby Hospitals</a>
-                <a href="/maps/medical-shops" class="active"><i class="fas fa-store"></i> Medical Shops</a>
-                <a href="/category.html"><i class="fas fa-store-alt"></i> Back to Shop</a>
+                <a href="/siddha"><i class="fas fa-store-alt"></i> Back to Shop</a>
+            </div>
+            <div class="profile-dropdown" id="profileDropdown" style="display: none; margin-left: auto;">
+                <button type="button" class="profile-btn" onclick="toggleProfileMenu(event)">
+                    <div class="profile-avatar" id="profileAvatar">👤</div>
+                    <span id="profileName">User</span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="profile-menu" id="profileMenu">
+                    <div class="profile-menu-header">
+                        <span class="name" id="menuUserName">User</span>
+                        <span class="email" id="menuUserEmail">user@example.com</span>
+                    </div>
+                    <a href="/profile" class="profile-menu-item">👤 My Profile</a>
+                    <a href="/cart" class="profile-menu-item">🛒 My Cart</a>
+                    <button type="button" class="profile-menu-item logout" onclick="logout(event)">🚪 Logout</button>
+                </div>
             </div>
         </div>
         
@@ -339,6 +478,9 @@
                 <button class="location-btn" onclick="getCurrentLocation()">
                     <i class="fas fa-location-arrow"></i> Detect My Location
                 </button>
+                <button class="location-btn" onclick="enableManualLocation()" style="background:linear-gradient(135deg,#16a085,#1abc9c)">
+<i class="fas fa-map-marker-alt"></i> Select Location Manually
+</button>
                 <div class="location-status" id="locationStatus">
                     <i class="fas fa-info-circle"></i> Click the button to detect your location
                 </div>
@@ -371,249 +513,295 @@
         </div>
     </div>
 
-    <!-- Note: Replace YOUR_API_KEY with your actual Google Maps API key -->
-    <script src="https://maps.googleapis.com/maps/api/js?key=AIzaSyAipkr1pKe9AyGSqzVlqop67yEOYOkgCXk&libraries=places&callback=initMap" async defer></script>
+   
+   
+<script>
+
+// ===== GLOBAL VARIABLES =====
+let map;
+let markers = [];
+let userMarker = null;
+let userLocation = null;
+let infoWindows = [];
+
+// ===== MARKER ICONS =====
+const markerIcons = {
+    red: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png',
+    blue: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png',
+    green: 'https://maps.google.com/mapfiles/ms/icons/green-dot.png'
+};
+
+// ===== MAP INITIALIZATION =====
+function initMap() {
+    const defaultCenter = { lat: 13.0827, lng: 80.2707 };
     
-    <script>
-        let map;
-        let service;
-        let infowindow;
-        let markers = [];
-        let userLocation = null;
-        
-        function initMap() {
-            // Default location (Chennai, Tamil Nadu)
-            const defaultLocation = { lat: 13.0827, lng: 80.2707 };
-            
-            map = new google.maps.Map(document.getElementById('map'), {
-                center: defaultLocation,
-                zoom: 12,
-                styles: [
-                    {
-                        "featureType": "poi",
-                        "elementType": "labels",
-                        "stylers": [{ "visibility": "off" }]
-                    }
-                ]
+    map = new google.maps.Map(document.getElementById('map'), {
+        zoom: 12,
+        center: defaultCenter,
+        mapTypeId: 'roadmap',
+        zoomControl: true,
+        streetViewControl: false
+    });
+}
+
+// ===== GET CURRENT LOCATION (Mobile/GPS) =====
+function getCurrentLocation() {
+    const statusDiv = document.getElementById('locationStatus');
+
+    if (!navigator.geolocation) {
+        statusDiv.innerHTML = '<i class="fas fa-times-circle"></i> Geolocation not supported';
+        statusDiv.className = 'location-status error';
+        return;
+    }
+
+    statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Detecting your location...';
+
+    navigator.geolocation.getCurrentPosition(function(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        userLocation = { lat, lng: lon };
+
+        map.setCenter({ lat, lng: lon });
+        map.setZoom(15);
+
+        if (userMarker) userMarker.setMap(null);
+
+        userMarker = new google.maps.Marker({
+            position: { lat, lng: lon },
+            map: map,
+            icon: markerIcons.red,
+            title: 'You are here'
+        });
+
+        const infoWindow = new google.maps.InfoWindow({
+            content: '<div style="color: #333;"><strong>You are here</strong></div>'
+        });
+        infoWindow.open(map, userMarker);
+
+        statusDiv.innerHTML = '<i class="fas fa-check-circle"></i> Location detected. Searching medical shops...';
+        statusDiv.className = 'location-status success';
+
+        fetchMedicalShops(lat, lon);
+
+    }, function() {
+        statusDiv.innerHTML = '<i class="fas fa-times-circle"></i> Location permission denied';
+        statusDiv.className = 'location-status error';
+    }, {
+        enableHighAccuracy: true,
+        timeout: 15000
+    });
+}
+
+// ===== ENABLE MANUAL LOCATION SELECTION (Laptop) =====
+function enableManualLocation() {
+    const statusDiv = document.getElementById('locationStatus');
+    statusDiv.innerHTML = '<i class="fas fa-mouse-pointer"></i> Click anywhere on map to choose location';
+    statusDiv.className = 'location-status';
+
+    const clickListener = map.addListener('click', function(e) {
+        const lat = e.latLng.lat();
+        const lon = e.latLng.lng();
+        userLocation = { lat, lng: lon };
+
+        if (userMarker) userMarker.setMap(null);
+
+        userMarker = new google.maps.Marker({
+            position: { lat, lng: lon },
+            map: map,
+            icon: markerIcons.red,
+            title: 'Selected Location'
+        });
+
+        const infoWindow = new google.maps.InfoWindow({
+            content: '<div style="color: #333;"><strong>Selected Location</strong></div>'
+        });
+        infoWindow.open(map, userMarker);
+
+        map.setCenter({ lat, lng: lon });
+        map.setZoom(15);
+
+        statusDiv.innerHTML = '<i class="fas fa-check-circle"></i> Location selected. Searching medical shops...';
+        statusDiv.className = 'location-status success';
+
+        fetchMedicalShops(lat, lon);
+
+        google.maps.event.removeListener(clickListener);
+    });
+}
+
+// ===== FETCH MEDICAL SHOPS =====
+function fetchMedicalShops(lat, lon) {
+    const query = `
+    [out:json];
+    (
+      node["amenity"="pharmacy"](around:6000,${lat},${lon});
+      node["shop"="chemist"](around:6000,${lat},${lon});
+      node["healthcare"="traditional"](around:6000,${lat},${lon});
+    );
+    out;
+    `;
+
+    fetch("https://overpass-api.de/api/interpreter", {
+        method: "POST",
+        body: query
+    })
+    .then(res => res.json())
+    .then(data => displayResults(data.elements))
+    .catch(error => {
+        console.error('Medical shop search error:', error);
+        const statusDiv = document.getElementById('locationStatus');
+        statusDiv.innerHTML = '<i class="fas fa-times-circle"></i> Search failed. Please try again.';
+        statusDiv.className = 'location-status error';
+    });
+}
+
+// ===== DISPLAY RESULTS =====
+function displayResults(places) {
+    // Clear existing markers
+    markers.forEach(m => m.setMap(null));
+    markers = [];
+
+    // Close existing info windows
+    infoWindows.forEach(iw => iw.close());
+    infoWindows = [];
+
+    const resultsList = document.getElementById('resultsList');
+    resultsList.innerHTML = '';
+    document.getElementById('resultsCount').textContent = places.length + ' found';
+
+    if (places.length === 0) {
+        resultsList.innerHTML = '<div class="no-results"><p>No medical shops found nearby</p></div>';
+        return;
+    }
+
+    places.forEach(place => {
+        const name = place.tags.name || "Medical Shop";
+        let icon = markerIcons.blue;
+        const tags = JSON.stringify(place.tags).toLowerCase();
+
+        if (tags.includes("siddha") || tags.includes("ayurveda") || tags.includes("herbal")) {
+            icon = markerIcons.green;
+        }
+
+        const marker = new google.maps.Marker({
+            position: { lat: place.lat, lng: place.lon },
+            map: map,
+            icon: icon,
+            title: name
+        });
+
+        marker.addListener('click', () => {
+            const infoWindow = new google.maps.InfoWindow({
+                content: `<div style="color: #333;"><strong>${name}</strong></div>`
             });
-            
-            infowindow = new google.maps.InfoWindow();
-        }
-        
-        function getCurrentLocation() {
-            const statusDiv = document.getElementById('locationStatus');
-            
-            if (!navigator.geolocation) {
-                statusDiv.innerHTML = '<i class="fas fa-times-circle"></i> Geolocation is not supported by your browser';
-                statusDiv.className = 'location-status error';
-                return;
-            }
-            
-            statusDiv.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Detecting your location...';
-            statusDiv.className = 'location-status';
-            
-            navigator.geolocation.getCurrentPosition(
-                (position) => {
-                    userLocation = {
-                        lat: position.coords.latitude,
-                        lng: position.coords.longitude
-                    };
+            infoWindow.open(map, marker);
+            infoWindows.push(infoWindow);
+        });
+
+        markers.push(marker);
+
+        const card = document.createElement('div');
+        card.className = 'shop-card';
+
+        const typeText = (icon === markerIcons.green) ? "🟢 Siddha Medical" : "🔵 General Medical";
+
+        card.innerHTML = `
+        <h4><i class="fas fa-prescription-bottle"></i> ${name}</h4>
+        <div class="shop-address">${typeText}</div>
+        <div class="shop-actions">
+        <button class="action-btn directions-btn" onclick="getDirections(${place.lat},${place.lon})">
+        <i class="fas fa-directions"></i> Directions
+        </button>
+        </div>
+        `;
+
+        card.onclick = () => {
+            map.setCenter({ lat: place.lat, lng: place.lon });
+            map.setZoom(17);
+            marker.click();
+        };
+
+        resultsList.appendChild(card);
+    });
+}
+
+// ===== GET DIRECTIONS =====
+function getDirections(lat, lon) {
+    window.open(`https://www.openstreetmap.org/directions?to=${lat},${lon}`, '_blank');
+}
+
+// ===== PROFILE DROPDOWN FUNCTIONS =====
+function toggleProfileMenu(event) {
+    if (event) event.preventDefault();
+    event.stopPropagation();
+    const dropdown = document.getElementById('profileDropdown');
+    const menu = document.getElementById('profileMenu');
+    dropdown.classList.toggle('open');
+    menu.classList.toggle('show');
+}
+
+// Close dropdown when clicking outside
+document.addEventListener('click', function(event) {
+    const dropdown = document.getElementById('profileDropdown');
+    const menu = document.getElementById('profileMenu');
+    if (dropdown && !dropdown.contains(event.target)) {
+        dropdown.classList.remove('open');
+        menu.classList.remove('show');
+    }
+});
+
+// Load user data for profile dropdown
+async function loadProfileData() {
+    try {
+        const lastLogin = localStorage.getItem('lastLogin');
+        if (lastLogin) {
+            const userData = JSON.parse(lastLogin);
+            if (userData && userData.id) {
+                const response = await fetch(`/api/user-profile/${userData.id}`);
+                const result = await response.json();
+                
+                if (result.success && result.profile) {
+                    const username = result.profile.name || userData.username || 'User';
+                    const initial = username.charAt(0).toUpperCase();
                     
-                    statusDiv.innerHTML = '<i class="fas fa-check-circle"></i> Location detected! Searching for medical shops...';
-                    statusDiv.className = 'location-status success';
+                    document.getElementById('profileName').textContent = username;
+                    document.getElementById('profileAvatar').textContent = initial;
+                    document.getElementById('menuUserName').textContent = username;
+                    document.getElementById('menuUserEmail').textContent = result.profile.email || userData.email || 'user@example.com';
                     
-                    // Center map on user location
-                    map.setCenter(userLocation);
-                    map.setZoom(14);
-                    
-                    // Add user marker
-                    new google.maps.Marker({
-                        position: userLocation,
-                        map: map,
-                        icon: {
-                            path: google.maps.SymbolPath.CIRCLE,
-                            scale: 10,
-                            fillColor: '#e74c3c',
-                            fillOpacity: 1,
-                            strokeColor: '#ffffff',
-                            strokeWeight: 2
-                        },
-                        title: 'Your Location'
-                    });
-                    
-                    // Search for medical stores/pharmacies
-                    searchMedicalShops();
-                },
-                (error) => {
-                    let message = 'Unable to detect location';
-                    switch(error.code) {
-                        case error.PERMISSION_DENIED:
-                            message = 'Location permission denied';
-                            break;
-                        case error.POSITION_UNAVAILABLE:
-                            message = 'Location information unavailable';
-                            break;
-                        case error.TIMEOUT:
-                            message = 'Location request timed out';
-                            break;
-                    }
-                    statusDiv.innerHTML = '<i class="fas fa-times-circle"></i> ' + message;
-                    statusDiv.className = 'location-status error';
-                }
-            );
-        }
-        
-        function searchMedicalShops() {
-            if (!userLocation) {
-                alert('Please detect your location first');
-                return;
-            }
-            
-            // Search for pharmacies and medical stores
-            const request = {
-                location: userLocation,
-                radius: '10000', // 10km radius
-                type: ['pharmacy'],
-                keyword: 'medical store pharmacy chemist'
-            };
-            
-            service = new google.maps.places.PlacesService(map);
-            service.nearbySearch(request, (results, status) => {
-                if (status === google.maps.places.PlacesServiceStatus.OK) {
-                    displayResults(results);
+                    document.getElementById('profileDropdown').style.display = 'block';
                 } else {
-                    // Try broader search if no results
-                    searchBroadly();
+                    document.getElementById('profileDropdown').style.display = 'none';
                 }
-            });
-        }
-        
-        function searchBroadly() {
-            if (!userLocation) return;
-            
-            const request = {
-                location: userLocation,
-                radius: '15000',
-                type: ['pharmacy']
-            };
-            
-            service.nearbySearch(request, (results, status) => {
-                if (status === google.maps.places.PlacesServiceStatus.OK) {
-                    displayResults(results);
-                } else {
-                    document.getElementById('resultsList').innerHTML = `
-                        <div class="no-results">
-                            <i class="fas fa-exclamation-circle"></i>
-                            <p>No medical shops found in this area</p>
-                        </div>
-                    `;
-                    document.getElementById('resultsCount').textContent = '0 found';
-                }
-            });
-        }
-        
-        function displayResults(results) {
-            // Clear existing markers
-            markers.forEach(marker => marker.setMap(null));
-            markers = [];
-            
-            const resultsList = document.getElementById('resultsList');
-            resultsList.innerHTML = '';
-            
-            document.getElementById('resultsCount').textContent = results.length + ' found';
-            
-            results.forEach((place, index) => {
-                // Create marker
-                const marker = new google.maps.Marker({
-                    position: place.geometry.location,
-                    map: map,
-                    title: place.name,
-                    icon: {
-                        url: 'https://maps.google.com/mapfiles/ms/icons/blue-dot.png'
-                    },
-                    animation: google.maps.Animation.DROP
-                });
-                
-                markers.push(marker);
-                
-                // Add click listener
-                marker.addListener('click', () => {
-                    showPlaceDetails(place, index);
-                });
-                
-                // Create result card
-                const card = document.createElement('div');
-                card.className = 'shop-card';
-                card.onclick = () => showPlaceDetails(place, index);
-                
-                const rating = place.rating ? '⭐'.repeat(Math.round(place.rating)) + ' (' + place.rating + ')' : 'No rating';
-                const isOpen = place.opening_hours ? (place.opening_hours.open_now ? '<span style="color:green">Open Now</span>' : '<span style="color:red">Closed</span>') : 'Hours not available';
-                
-                card.innerHTML = `
-                    <h4><i class="fas fa-prescription-bottle"></i> ${place.name}</h4>
-                    <div class="shop-rating">${rating}</div>
-                    <div class="shop-address">${place.vicinity || place.formatted_address || ''}</div>
-                    <div class="shop-hours">${isOpen}</div>
-                    <div class="shop-actions">
-                        <button class="action-btn directions-btn" onclick="event.stopPropagation(); getDirections('${place.name}', ${place.geometry.location.lat()}, ${place.geometry.location.lng()})">
-                            <i class="fas fa-directions"></i> Directions
-                        </button>
-                    </div>
-                `;
-                
-                resultsList.appendChild(card);
-            });
-            
-            if (results.length > 0) {
-                // Fit map to show all markers
-                const bounds = new google.maps.LatLngBounds();
-                results.forEach(place => bounds.extend(place.geometry.location));
-                map.fitBounds(bounds);
+            } else {
+                document.getElementById('profileDropdown').style.display = 'none';
             }
+        } else {
+            document.getElementById('profileDropdown').style.display = 'none';
         }
-        
-        function showPlaceDetails(place, index) {
-            // Highlight selected card
-            document.querySelectorAll('.shop-card').forEach((card, i) => {
-                card.classList.toggle('active', i === index);
-            });
-            
-            // Get place details for photos
-            service.getDetails({
-                placeId: place.place_id
-            }, (details, status) => {
-                let photosHtml = '';
-                if (details && details.photos && details.photos.length > 0) {
-                    const photoUrl = details.photos[0].getUrl({ maxWidth: 300, maxHeight: 200 });
-                    photosHtml = `<img src="${photoUrl}" style="width:100%;height:150px;object-fit:cover;border-radius:8px;margin-bottom:10px;">`;
-                }
-                
-                const isOpen = place.opening_hours ? (place.opening_hours.open_now ? '<span style="color:green">● Open Now</span>' : '<span style="color:red">● Closed</span>') : '';
-                
-                const contentString = `
-                    <div style="padding:10px;max-width:250px;">
-                        ${photosHtml}
-                        <h4 style="margin-bottom:8px;">${place.name}</h4>
-                        <p style="color:#666;font-size:0.9rem;margin-bottom:5px;">${place.vicinity || ''}</p>
-                        <p style="color:#f39c12;margin-bottom:5px;">${place.rating ? '⭐ ' + place.rating : 'No rating'}</p>
-                        <p style="color:${place.opening_hours?.open_now ? 'green' : 'red'};margin-bottom:10px;">${isOpen}</p>
-                        <a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(place.name)}" 
-                           target="_blank"
-                           style="display:inline-block;padding:8px 15px;background:#27ae60;color:white;text-decoration:none;border-radius:5px;">
-                            <i class="fas fa-directions"></i> Get Directions
-                        </a>
-                    </div>
-                `;
-                
-                infowindow.setContent(contentString);
-                infowindow.open(map, markers[index]);
-            });
-        }
-        
-        function getDirections(placeName, lat, lng) {
-            const url = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-            window.open(url, '_blank');
-        }
-    </script>
+    } catch (error) {
+        console.error('Error loading profile data:', error);
+        document.getElementById('profileDropdown').style.display = 'none';
+    }
+}
+
+// Logout function
+function logout(event) {
+    if (event) event.preventDefault();
+    if (confirm('Are you sure you want to logout?')) {
+        window.location.href = '/logout';
+    }
+}
+
+// Load profile data on page load
+window.addEventListener('load', function() {
+    // Initialize the map first
+    initMap();
+    
+    // Then load profile data
+    loadProfileData();
+});
+
+</script>
 </body>
 </html>

@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Medicine Kit</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            max-width: 450px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .header p {
+            font-size: 15px;
+            opacity: 0.95;
+        }
+
+        .content {
+            padding: 40px 30px;
+        }
+
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px;
+            color: #333;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        input[type="text"]::placeholder,
+        input[type="password"]::placeholder {
+            color: #aaa;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+            background: #fafbff;
+        }
+
+        .input-helper {
+            font-size: 12px;
+            color: #999;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .input-indicator {
+            font-size: 13px;
+            font-weight: 600;
+            color: #667eea;
+            margin-top: 8px;
+            display: none;
+            padding: 8px 12px;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 6px;
+        }
+
+        .input-indicator.show {
+            display: block;
+        }
+
+        .password-toggle-container {
+            position: relative;
+        }
+
+        .toggle-password {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #999;
+            font-size: 18px;
+            padding: 4px 8px;
+            transition: color 0.3s;
+        }
+
+        .toggle-password:hover {
+            color: #667eea;
+        }
+
+        .remember-section {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 24px 0;
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .remember-section label {
+            margin: 0;
+            font-size: 14px;
+            font-weight: 400;
+            text-transform: none;
+            letter-spacing: normal;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .btn-login:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-login:active:not(:disabled) {
+            transform: translateY(0);
+        }
+
+        .btn-login:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .links-section {
+            text-align: center;
+            margin-top: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .links-section a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .links-section a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .divider {
+            color: #ddd;
+        }
+
+        .message {
+            padding: 14px 16px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            display: none;
+            border-left: 4px solid;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border-color: #28a745;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border-color: #f5c6cb;
+            display: block;
+        }
+
+        .message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-color: #bee5eb;
+            display: block;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 480px) {
+            .container {
+                border-radius: 0;
+            }
+
+            .header {
+                padding: 30px 20px;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+
+            .links-section {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .divider {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔐 Welcome Back</h1>
+            <p>Sign in to your Medicine Kit account</p>
+        </div>
+
+        <div class="content">
+            <div id="message" class="message"></div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <!-- Identifier Field (Email, Phone, or Username) -->
+                <div class="form-group">
+                    <label for="identifier">Email, Phone, or Username</label>
+                    <input 
+                        type="text" 
+                        id="identifier" 
+                        name="identifier" 
+                        placeholder="john@example.com / +91 98765 43210 / john_doe"
+                        required
+                        autocomplete="username"
+                        oninput="detectInputType()"
+                    >
+                    <div class="input-helper">
+                        ✓ Email: john@example.com
+                    </div>
+                    <div class="input-helper">
+                        ✓ Phone: +91 98765 43210
+                    </div>
+                    <div class="input-helper">
+                        ✓ Username: john_doe
+                    </div>
+                    <div id="inputIndicator" class="input-indicator"></div>
+                </div>
+
+                <!-- Password Field -->
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <div class="password-toggle-container">
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password" 
+                            placeholder="Enter your password"
+                            required
+                            autocomplete="current-password"
+                        >
+                        <button 
+                            type="button" 
+                            class="toggle-password" 
+                            onclick="togglePasswordVisibility()"
+                            aria-label="Toggle password visibility"
+                        >
+                            👁️
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me Checkbox -->
+                <div class="remember-section">
+                    <input type="checkbox" id="rememberMe" name="rememberMe">
+                    <label for="rememberMe">Remember me for 30 days</label>
+                </div>
+
+                <!-- Login Button -->
+                <button type="submit" class="btn-login">Login</button>
+
+                <!-- Loading Indicator -->
+                <div class="loading" id="loadingIndicator">
+                    <div class="spinner"></div>
+                </div>
+            </form>
+
+            <!-- Footer Links -->
+            <div class="links-section">
+                <a href="#" onclick="showForgotPassword(event)">Forgot Password?</a>
+                <span class="divider">|</span>
+                <a href="/register-v2">Create New Account</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = '/api/auth';
+
+        // Detect input type as user types
+        function detectInputType() {
+            const identifier = document.getElementById('identifier').value.trim();
+            const indicator = document.getElementById('inputIndicator');
+
+            let typeText = '';
+            
+            if (!identifier) {
+                indicator.textContent = '';
+                indicator.classList.remove('show');
+                return;
+            }
+
+            // Detect type based on input format
+            if (identifier.includes('@')) {
+                typeText = '✉️ Email detected';
+            } else if (identifier.match(/^[\+]?[0-9\s\-()]+$/) && identifier.replace(/\D/g, '').length >= 10) {
+                typeText = '📱 Phone number detected';
+            } else if (identifier.match(/^[a-zA-Z0-9_]{3,50}$/)) {
+                typeText = '👤 Username detected';
+            } else {
+                typeText = '🔍 Identifier recognized';
+            }
+
+            indicator.textContent = typeText;
+            indicator.classList.add('show');
+        }
+
+        // Toggle password visibility
+        function togglePasswordVisibility() {
+            const passwordInput = document.getElementById('password');
+            const toggleButton = event.target;
+
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                toggleButton.textContent = '🙈';
+            } else {
+                passwordInput.type = 'password';
+                toggleButton.textContent = '👁️';
+            }
+        }
+
+        // Handle login
+        async function handleLogin(event) {
+            event.preventDefault();
+
+            const identifier = document.getElementById('identifier').value.trim();
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            if (!identifier || !password) {
+                showMessage('Please fill in all fields', 'error');
+                return;
+            }
+
+            try {
+                showLoading(true);
+                showMessage('', '');
+
+                const response = await fetch(`${API_BASE}/login-v2`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        identifier: identifier,
+                        password: password,
+                        remember_me: rememberMe
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showMessage('✓ Login successful! Redirecting...', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/category';
+                    }, 1500);
+                } else if (response.status === 403 && data.requires_verification) {
+                    showMessage('⚠️ Please verify your email before logging in', 'error');
+                } else {
+                    showMessage(data.message || 'Login failed. Please try again.', 'error');
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showMessage('❌ An error occurred. Please try again.', 'error');
+            } finally {
+                showLoading(false);
+            }
+        }
+
+        // Show message
+        function showMessage(message, type) {
+            const messageEl = document.getElementById('message');
+            if (message) {
+                messageEl.textContent = message;
+                messageEl.className = `message ${type}`;
+            } else {
+                messageEl.className = 'message';
+            }
+        }
+
+        // Show loading indicator
+        function showLoading(show) {
+            document.getElementById('loadingIndicator').style.display = show ? 'block' : 'none';
+            const submitBtn = document.querySelector('.btn-login');
+            submitBtn.disabled = show;
+        }
+
+        // Forgot password placeholder
+        function showForgotPassword(event) {
+            event.preventDefault();
+            showMessage('Password reset feature coming soon! Contact: support@medicinekit.com', 'info');
+        }
+
+        // Check if already logged in on page load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch(`${API_BASE}/status`, {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+                if (data.is_logged_in) {
+                    window.location.href = '/category';
+                }
+            } catch (error) {
+                console.log('Status check skipped:', error);
+            }
+        });
+
+        // Initialize
+        document.getElementById('identifier').focus();
+    </script>
+</body>
+</html>

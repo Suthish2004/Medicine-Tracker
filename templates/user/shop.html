@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Medicine Shop - Medicine Tracker</title>
+  <link rel="stylesheet" href="/static/css/modern-theme.css">
   <style>
     /* Alert styles */
     .alert {
@@ -549,16 +550,57 @@
           
           const result = await response.json();
           if (result.success) {
-            alert(product.name + ' added to cart!');
+            // Show success message at bottom center
+            showBottomSuccessMessage(product.name + ' added to cart!');
           } else {
-            alert('Error: ' + result.message);
+            showBottomErrorMessage('Error: ' + result.message);
           }
         } catch (error) {
           console.error('Error adding to cart:', error);
-          alert('Error adding to cart. Please try again.');
+          showBottomErrorMessage('Error adding to cart. Please try again.');
         }
       }
     };
+    
+    // Function to show success message at bottom center
+    function showBottomSuccessMessage(message) {
+      // Remove any existing messages
+      const existingMsg = document.querySelector('.bottom-message');
+      if (existingMsg) existingMsg.remove();
+      
+      const toast = document.createElement('div');
+      toast.className = 'bottom-message';
+      toast.style.cssText = 'position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #28a745; color: white; padding: 12px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; font-weight: 500;';
+      toast.innerHTML = '<i class="fa-solid fa-check-circle" style="margin-right: 8px;"></i>' + message;
+      document.body.appendChild(toast);
+      
+      // Auto hide after 2 seconds
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.3s';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2000);
+    }
+    
+    // Function to show error message at bottom center
+    function showBottomErrorMessage(message) {
+      // Remove any existing messages
+      const existingMsg = document.querySelector('.bottom-message');
+      if (existingMsg) existingMsg.remove();
+      
+      const toast = document.createElement('div');
+      toast.className = 'bottom-message';
+      toast.style.cssText = 'position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #dc3545; color: white; padding: 12px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; font-weight: 500;';
+      toast.innerHTML = '<i class="fa-solid fa-x-circle" style="margin-right: 8px;"></i>' + message;
+      document.body.appendChild(toast);
+      
+      // Auto hide after 2 seconds
+      setTimeout(() => {
+        toast.style.transition = 'opacity 0.3s';
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 2000);
+    }
 
     // Initialize the page
     document.addEventListener('DOMContentLoaded', renderProducts);
@@ -602,9 +644,9 @@
 <div class="bottom-nav">
   <a href="/category"><i class="fa-solid fa-store"></i><span>Shop</span></a>
   <a href="/medicine"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
-  <a href="/kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
+  <a href="/my-kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>My Kits</span></a>
   <a href="/cart"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></a>
-  <a href="/"><i class="fa-solid fa-user"></i><span>My Profile</span></a>
+  <a href="/category"><i class="fa-solid fa-home"></i><span>Home</span></a>
 </div>
 
 </body>

@@ -53,6 +53,133 @@
             gap: 10px;
         }
         
+        /* ===== PROFILE DROPDOWN (Facebook Style) ===== */
+        .profile-dropdown {
+            position: relative;
+            display: inline-block;
+            vertical-align: middle;
+            z-index: 1000;
+        }
+
+        .profile-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            max-width: 220px;
+            white-space: nowrap;
+        }
+
+        .profile-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .profile-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: white;
+            color: #667eea;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .dropdown-arrow {
+            font-size: 10px;
+            transition: transform 0.3s;
+        }
+
+        #profileName {
+            max-width: 140px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            flex-shrink: 0;
+        }
+
+        .profile-menu {
+            display: none;
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            min-width: 200px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .profile-menu.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-menu-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .profile-menu-header .name {
+            font-weight: bold;
+            display: block;
+            font-size: 16px;
+        }
+
+        .profile-menu-header .email {
+            font-size: 12px;
+            opacity: 0.8;
+        }
+
+        .profile-menu-item {
+            display: block;
+            padding: 12px 20px;
+            color: #333;
+            text-decoration: none;
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .profile-menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .profile-menu-item.logout {
+            color: #dc3545;
+        }
+
+        .profile-menu-item.logout:hover {
+            background: #fff5f5;
+        }
+
+        .profile-dropdown.open .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+        
         .nav-links {
             display: flex;
             gap: 15px;
@@ -341,12 +468,23 @@
         
         <div class="nav-bar">
             <div class="nav-links">
-                <a href="/health/"><i class="fas fa-home"></i> Home</a>
-                <a href="/medicine/"><i class="fas fa-pills"></i> Medicine Encyclopedia</a>
-                <a href="/health/how-to-use"><i class="fas fa-book-medical"></i> Usage Guide</a>
-                <a href="/maps/hospitals"><i class="fas fa-hospital"></i> Nearby Hospitals</a>
-                <a href="/maps/medical-shops"><i class="fas fa-store"></i> Medical Shops</a>
-                <a href="/category.html"><i class="fas fa-store-alt"></i> Back to Shop</a>
+                <a href="/siddha"><i class="fas fa-store-alt"></i> Back to Shop</a>
+            </div>
+            <div class="profile-dropdown" id="profileDropdown" style="display: none; margin-left: auto;">
+                <button type="button" class="profile-btn" onclick="toggleProfileMenu(event)">
+                    <div class="profile-avatar" id="profileAvatar">👤</div>
+                    <span id="profileName">User</span>
+                    <span class="dropdown-arrow">▼</span>
+                </button>
+                <div class="profile-menu" id="profileMenu">
+                    <div class="profile-menu-header">
+                        <span class="name" id="menuUserName">User</span>
+                        <span class="email" id="menuUserEmail">user@example.com</span>
+                    </div>
+                    <a href="/profile" class="profile-menu-item">👤 My Profile</a>
+                    <a href="/cart" class="profile-menu-item">🛒 My Cart</a>
+                    <button type="button" class="profile-menu-item logout" onclick="logout(event)">🚪 Logout</button>
+                </div>
             </div>
         </div>
         
@@ -497,5 +635,75 @@
             <p>&copy; 2026 Medicine Tracker - Siddha Healthcare Guidance Platform</p>
         </div>
     </div>
+    
+    <script>
+        // ===== PROFILE DROPDOWN FUNCTIONS =====
+        function toggleProfileMenu(event) {
+            if (event) event.preventDefault();
+            event.stopPropagation();
+            const dropdown = document.getElementById('profileDropdown');
+            const menu = document.getElementById('profileMenu');
+            dropdown.classList.toggle('open');
+            menu.classList.toggle('show');
+        }
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('profileDropdown');
+            const menu = document.getElementById('profileMenu');
+            if (dropdown && !dropdown.contains(event.target)) {
+                dropdown.classList.remove('open');
+                menu.classList.remove('show');
+            }
+        });
+
+        // Load user data for profile dropdown
+        async function loadProfileData() {
+            try {
+                const lastLogin = localStorage.getItem('lastLogin');
+                if (lastLogin) {
+                    const userData = JSON.parse(lastLogin);
+                    if (userData && userData.id) {
+                        const response = await fetch(`/api/user-profile/${userData.id}`);
+                        const result = await response.json();
+                        
+                        if (result.success && result.profile) {
+                            const username = result.profile.name || userData.username || 'User';
+                            const initial = username.charAt(0).toUpperCase();
+                            
+                            document.getElementById('profileName').textContent = username;
+                            document.getElementById('profileAvatar').textContent = initial;
+                            document.getElementById('menuUserName').textContent = username;
+                            document.getElementById('menuUserEmail').textContent = result.profile.email || userData.email || 'user@example.com';
+                            
+                            document.getElementById('profileDropdown').style.display = 'block';
+                        } else {
+                            document.getElementById('profileDropdown').style.display = 'none';
+                        }
+                    } else {
+                        document.getElementById('profileDropdown').style.display = 'none';
+                    }
+                } else {
+                    document.getElementById('profileDropdown').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Error loading profile data:', error);
+                document.getElementById('profileDropdown').style.display = 'none';
+            }
+        }
+
+        // Logout function
+        function logout(event) {
+            if (event) event.preventDefault();
+            if (confirm('Are you sure you want to logout?')) {
+                window.location.href = '/logout';
+            }
+        }
+
+        // Load profile data on page load
+        window.onload = function() {
+            loadProfileData();
+        };
+    </script>
 </body>
 </html>

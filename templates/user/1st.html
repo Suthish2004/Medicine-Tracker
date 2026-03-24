@@ -4,10 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>My Medical Profile</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-theme.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/2.css') }}">
 
     <script>
-        let currentUserId = null;
+        // Auto-redirect to login page after 2 seconds
+        setTimeout(function() {
+            window.location.href = '/login-v2';
+        }, 2000);
+    </script>
 
         async function updateProfile() {
             if (!currentUserId) {
@@ -111,7 +116,7 @@
           }
         } else {
           alert('❌ User ID not found. Please login first.');
-          window.location.href = '/login';
+          window.location.href = '/login-v2';
         }
       }
     } catch (error) {
@@ -160,11 +165,10 @@
 
 <!-- 📌 Bottom Navigation -->
 <div class="bottom-nav">
-  <a href="/category"><i class="fa-solid fa-store"></i><span>Shop</span></a>
+  <a href="/category"><i class="fa-solid fa-house"></i><span>Home</span></a>
   <a href="/medicine"><i class="fa-solid fa-map-location-dot"></i><span>Availability</span></a>
-  <a href="/kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>Medical Kit</span></a>
+  <a href="/my-kit"><i class="fa-solid fa-prescription-bottle-medical"></i><span>My Kits</span></a>
   <a href="/cart"><i class="fa-solid fa-cart-shopping"></i><span>Cart</span></a>
-  <a href="/" class="active"><i class="fa-solid fa-user"></i><span>My Profile</span></a>
 </div>
 
 </body>

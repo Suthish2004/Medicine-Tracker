@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Siddha Medicine - Medicine Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/modern-theme.css') }}">
   <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
   <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
   <script src="https://unpkg.com/lucide@latest"></script>
@@ -213,13 +214,167 @@
       transform: translateY(-2px);
       box-shadow: 0 4px 8px rgba(59, 130, 246, 0.3);
     }
+
+    /* ===== PROFILE DROPDOWN (Facebook Style) ===== */
+    .profile-dropdown {
+      position: absolute;
+      top: 3px;
+      right: 20px;
+      z-index: 1000;
+    }
+
+    .profile-btn {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 25px;
+      color: white;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      transition: all 0.3s ease;
+      max-width: 220px;
+      white-space: nowrap;
+    }
+
+    .profile-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .profile-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: white;
+      color: #667eea;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    #profileName {
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      flex-shrink: 0;
+    }
+
+    .dropdown-arrow {
+      flex-shrink: 0;
+      font-size: 12px;
+    }
+
+    .profile-menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      right: 0;
+      margin-top: 8px;
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      min-width: 200px;
+      overflow: hidden;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .profile-menu.show {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .profile-menu-header {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 15px;
+      color: white;
+      text-align: center;
+    }
+
+    .profile-menu-header .name {
+      font-weight: bold;
+      font-size: 16px;
+      display: block;
+    }
+
+    .profile-menu-header .email {
+      font-size: 12px;
+      opacity: 0.8;
+      display: block;
+      margin-top: 4px;
+    }
+
+    .profile-menu-item {
+      display: block;
+      padding: 12px 20px;
+      color: #333;
+      text-decoration: none;
+      transition: background 0.2s;
+      cursor: pointer;
+      border: none;
+      background: none;
+      width: 100%;
+      text-align: left;
+      font-size: 14px;
+    }
+
+    .profile-menu-item:hover {
+      background: #f5f5f5;
+    }
+
+    .profile-menu-item.logout {
+      color: #dc3545;
+      border-top: 1px solid #eee;
+    }
+
+    .profile-menu-item.logout:hover {
+      background: #fff5f5;
+    }
+
+    .dropdown-arrow {
+      font-size: 10px;
+      transition: transform 0.3s;
+    }
+
+    .profile-dropdown.open .dropdown-arrow {
+      transform: rotate(180deg);
+    }
   </style>
 </head>
 <body>
   <!-- Header -->
-  <div class="bg-blue-600 text-white py-3 px-4 shadow-md">
+  <div class="bg-blue-600 text-white py-3 px-4 shadow-md relative">
     <div class="flex items-center justify-center">
       <h1 class="text-xl font-bold">Shop Medicine</h1>
+    </div>
+    <!-- Profile Dropdown -->
+    <div class="profile-dropdown" id="profileDropdown">
+      <button type="button" class="profile-btn" onclick="toggleProfileMenu(event)">
+        <div class="profile-avatar" id="profileAvatar">👤</div>
+        <span id="profileName">User</span>
+        <span class="dropdown-arrow">▼</span>
+      </button>
+      <div class="profile-menu" id="profileMenu">
+        <div class="profile-menu-header">
+          <span class="name" id="menuUserName">User</span>
+          <span class="email" id="menuUserEmail">user@email.com</span>
+        </div>
+        <a href="/profile" class="profile-menu-item">👤 My Profile</a>
+        <a href="/cart" class="profile-menu-item">🛒 My Cart</a>
+        <button type="button" class="profile-menu-item logout" onclick="logout(event)">🚪 Logout</button>
+      </div>
     </div>
   </div>
   
@@ -229,41 +384,9 @@
   </div>
 
   <div class="container mx-auto px-4 py-4">
-    <!-- Back to Categories Button -->
-    <div class="text-right mb-4">
-      <a href="/category" class="inline-block bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-6 rounded-full shadow-md transition duration-300 ease-in-out transform hover:-translate-y-1">
-        Back to Categories
-      </a>
-    </div>
-    
     <!-- Header -->
     <div class="flex flex-col md:flex-row justify-between items-center mb-6">
       <h1 class="text-2xl font-bold text-gray-800">Siddha Medicines</h1>
-      <div class="flex items-center mt-2 md:mt-0 gap-2">
-              <a href="/diet" class="bg-green-500 hover:bg-green-600 text-white font-medium py-2 px-4 rounded-full shadow-md transition duration-300 ease-in-out transform hover:-translate-y-1 flex items-center">
-          <i data-lucide="heart" class="w-4 h-4 mr-2"></i>
-          Diet Plan
-        </a>
-      </div>
-    </div>
-
-    <!-- Health & Maps Quick Access -->
-    <div style="display: flex; justify-content: center; gap: 15px; margin: 15px 0; flex-wrap: wrap;">
-      <a href="/health/" style="display: inline-block; background-color: #e74c3c; color: white; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.2)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)'">
-        <i class="fa-solid fa-heartbeat" style="margin-right: 8px;"></i>Health Conditions
-      </a>
-      <a href="/medicine/" style="display: inline-block; background-color: #9b59b6; color: white; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.2)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)'">
-        <i class="fa-solid fa-pills" style="margin-right: 8px;"></i>Medicine Guide
-      </a>
-      <a href="/maps/hospitals" style="display: inline-block; background-color: #f39c12; color: white; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.2)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)'">
-        <i class="fa-solid fa-hospital" style="margin-right: 8px;"></i>Hospitals
-      </a>
-      <a href="/maps/medical-shops" style="display: inline-block; background-color: #00bcd4; color: white; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.2)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)'">
-        <i class="fa-solid fa-store" style="margin-right: 8px;"></i>Medical Shops
-      </a>
-      <a href="/health/how-to-use" style="display: inline-block; background-color: #795548; color: white; padding: 10px 20px; border-radius: 25px; text-decoration: none; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.1); transition: all 0.3s ease;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='0 6px 12px rgba(0,0,0,0.2)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 8px rgba(0,0,0,0.1)'">
-        <i class="fa-solid fa-info-circle" style="margin-right: 8px;"></i>How to Use
-      </a>
     </div>
 
     <!-- Search and Filter -->
@@ -271,6 +394,7 @@
       <!-- Search Bar -->
       <div class="relative flex-1 w-full">
         <input type="text" 
+               id="searchInput"
                placeholder="Search for medicines & wellness products..." 
                class="w-full pl-4 pr-10 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
         <i data-lucide="search" class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
@@ -424,6 +548,7 @@
           card.className = 'siddha-card group';
           card.setAttribute('data-category', medicine.category);
           card.setAttribute('data-price', medicine.price);
+          card.setAttribute('data-name', medicine.name.toLowerCase());
           card.setAttribute('data-product-id', medicine.name.toLowerCase().replace(/\s+/g, '-'));
           card.innerHTML = `
             <div class="relative">
@@ -465,17 +590,24 @@
         // Filtering and Sorting Logic
         const categoryFilter = document.getElementById('categoryFilter');
         const sortFilter = document.getElementById('sortFilter');
+        const searchInput = document.getElementById('searchInput');
         
         function filterAndSortProducts() {
           const selectedCategory = categoryFilter.value;
           const sortType = sortFilter.value;
+          const searchTerm = searchInput.value.toLowerCase().trim();
           
           const cards = Array.from(medicineGrid.querySelectorAll('.siddha-card'));
           
           // Filter cards
           cards.forEach(card => {
             const cardCategory = card.getAttribute('data-category');
-            if (selectedCategory === 'all' || cardCategory === selectedCategory) {
+            const cardName = card.getAttribute('data-name');
+            
+            const matchesCategory = selectedCategory === 'all' || cardCategory === selectedCategory;
+            const matchesSearch = searchTerm === '' || cardName.includes(searchTerm);
+            
+            if (matchesCategory && matchesSearch) {
               card.style.display = 'block';
             } else {
               card.style.display = 'none';
@@ -506,16 +638,90 @@
         // Add event listeners
         categoryFilter.addEventListener('change', filterAndSortProducts);
         sortFilter.addEventListener('change', filterAndSortProducts);
+        
+        // Search input event listener with debounce
+        let searchTimeout;
+        searchInput.addEventListener('input', function() {
+          clearTimeout(searchTimeout);
+          searchTimeout = setTimeout(filterAndSortProducts, 300);
+        });
       </script>
     </div>
   </div>
   
   <script>
+    // ===== PROFILE DROPDOWN FUNCTIONS =====
+    function toggleProfileMenu(event) {
+      if (event) event.preventDefault();
+      event.stopPropagation();
+      const dropdown = document.getElementById('profileDropdown');
+      const menu = document.getElementById('profileMenu');
+      dropdown.classList.toggle('open');
+      menu.classList.toggle('show');
+    }
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', function(event) {
+      const dropdown = document.getElementById('profileDropdown');
+      const menu = document.getElementById('profileMenu');
+      if (dropdown && !dropdown.contains(event.target)) {
+        dropdown.classList.remove('open');
+        menu.classList.remove('show');
+      }
+    });
+
+    // Load user data for profile dropdown
+    async function loadProfileData() {
+      try {
+        const response = await fetch('/api/user/login-status');
+        if (response.ok) {
+          const data = await response.json();
+          if (data.logged_in) {
+            const username = data.username || 'User';
+            const email = data.email || '';
+            const initial = username.charAt(0).toUpperCase();
+            
+            // Update profile button
+            document.getElementById('profileName').textContent = username;
+            document.getElementById('profileAvatar').textContent = initial;
+            
+            // Update dropdown menu
+            document.getElementById('menuUserName').textContent = username;
+            document.getElementById('menuUserEmail').textContent = email || 'No email';
+            
+            // Show dropdown
+            document.getElementById('profileDropdown').style.display = 'block';
+          } else {
+            document.getElementById('profileDropdown').style.display = 'none';
+          }
+        } else {
+          document.getElementById('profileDropdown').style.display = 'none';
+        }
+      } catch (error) {
+        console.error('Error loading profile data:', error);
+        document.getElementById('profileDropdown').style.display = 'none';
+      }
+    }
+
+    // Logout function
+    function logout(event) {
+      if (event) event.preventDefault();
+      if (confirm('Are you sure you want to logout?')) {
+        window.location.href = '/logout';
+      }
+    }
+
     // Show allergy warning by default
     document.addEventListener('DOMContentLoaded', function() {
+      // Load profile data
+      loadProfileData();
+      
       // Show allergy warning after page loads
       setTimeout(() => {
-        document.getElementById('allergyWarning').classList.add('show');
+        const allergyWarning = document.getElementById('allergyWarning');
+        if (allergyWarning) {
+          allergyWarning.classList.add('show');
+        }
       }, 1000);
       
       // Show personalized greeting
@@ -585,37 +791,51 @@
           
           const result = await response.json();
           if (result.success) {
-            // Stay on page and show success message
-            alert(medicineName + ' added to cart! Price: ₹' + medicinePrice);
+            // Show success message at bottom center
+            showBottomSuccessMessage(medicineName + ' added to cart!');
           } else {
-            alert('Error: ' + result.message);
+            showBottomErrorMessage('Error: ' + result.message);
           }
         } catch (error) {
           console.error('Error adding to cart:', error);
-          alert('Error adding to cart. Please try again.');
+          showBottomErrorMessage('Error adding to cart. Please try again.');
         }
       });
     });
-  </script> = $(this).closest('.siddha-card').find('h3').text();
-        // Add to cart logic here
-        console.log(`Added ${medicineName} to cart`);
-        
-        // Show success message
-        const toast = $(`
-          <div class="fixed bottom-4 right-4 bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg flex items-center">
-            <i data-lucide="check-circle" class="w-5 h-5 mr-2"></i>
-            Added ${medicineName} to cart
-          </div>
-        `);
-        $('body').append(toast);
-        lucide.createIcons();
-        
-        // Remove toast after 3 seconds
-        setTimeout(() => {
-          toast.fadeOut(300, function() { $(this).remove(); });
-        }, 3000);
-      });
-    });
+    
+    // Function to show success message at bottom center
+    function showBottomSuccessMessage(message) {
+      // Remove any existing messages
+      $('.bottom-message').remove();
+      
+      const toast = $(`<div class="bottom-message" style="position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #28a745; color: white; padding: 12px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; font-weight: 500; display: flex; align-items: center;">
+        <i data-lucide="check-circle" class="w-5 h-5 mr-2"></i> ${message}
+      </div>`);
+      $('body').append(toast);
+      lucide.createIcons();
+      
+      // Auto hide after 2 seconds
+      setTimeout(() => {
+        toast.fadeOut(300, function() { $(this).remove(); });
+      }, 2000);
+    }
+    
+    // Function to show error message at bottom center
+    function showBottomErrorMessage(message) {
+      // Remove any existing messages
+      $('.bottom-message').remove();
+      
+      const toast = $(`<div class="bottom-message" style="position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%); background: #dc3545; color: white; padding: 12px 24px; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; font-weight: 500; display: flex; align-items: center;">
+        <i data-lucide="x-circle" class="w-5 h-5 mr-2"></i> ${message}
+      </div>`);
+      $('body').append(toast);
+      lucide.createIcons();
+      
+      // Auto hide after 2 seconds
+      setTimeout(() => {
+        toast.fadeOut(300, function() { $(this).remove(); });
+      }, 2000);
+    }
   </script>
   
   <!-- Bottom Navigation -->
@@ -628,7 +848,8 @@
       background-color: #ffffff;
       display: flex;
       justify-content: space-around;
-      padding: 10px 0;
+      align-items: center;
+      padding: 10px 5px;
       border-top: 2px solid #ccc;
       z-index: 100;
       box-shadow: 0 -3px 8px rgba(0, 0, 0, 0.15);
@@ -636,29 +857,70 @@
     .bottom-nav a {
       text-decoration: none;
       color: #666;
-      font-size: 13px;
+      font-size: 12px;
       text-align: center;
       flex: 1;
       transition: color 0.3s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 3px;
     }
     .bottom-nav a.active {
       color: #007BFF;
       font-weight: bold;
     }
     .bottom-nav i {
-      font-size: 22px;
+      font-size: 20px;
       display: block;
       margin-bottom: 4px;
+    }
+    /* Fixed Cart Button */
+    .fixed-cart-btn {
+      position: fixed;
+      bottom: 70px;
+      right: 20px;
+      background: #007bff;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      padding: 12px 20px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .fixed-cart-btn:hover {
+      background: #0056b3;
+    }
+    .cart-badge {
+      background: #ff3b30;
+      color: white;
+      border-radius: 50%;
+      padding: 2px 6px;
+      font-size: 12px;
+      font-weight: bold;
     }
   </style>
   
   <!-- 📌 Bottom Navigation -->
   <div class="bottom-nav">
-    <a href="/category"><i class="fa-solid fa-store"></i><span>Shop</span></a>
+    <a href="/category"><i class="fa-solid fa-home"></i><span>Home</span></a>
     <a href="/health/"><i class="fa-solid fa-heartbeat"></i><span>Health</span></a>
     <a href="/medicine/"><i class="fa-solid fa-pills"></i><span>Medicines</span></a>
-    <a href="/kit"><i class="fa-solid fa-kit"></i><span>My Kit</span></a>
-    <a href="/"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+    <a href="/maps/hospitals"><i class="fa-solid fa-hospital"></i><span>Hospitals</span></a>
+    <a href="/maps/medical-shops"><i class="fa-solid fa-store"></i><span>Medical</span></a>
+    <a href="/health/how-to-use"><i class="fa-solid fa-info-circle"></i><span>How to Use</span></a>
   </div>
+  
+  <!-- Fixed Cart Button -->
+  <a href="/cart" class="fixed-cart-btn">
+    <i class="fa-solid fa-cart-shopping"></i> Cart
+  </a>
 </body>
 </html>
